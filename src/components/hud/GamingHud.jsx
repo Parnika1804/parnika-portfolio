@@ -1,0 +1,118 @@
+import { useEffect, useRef } from 'react';
+import { Monitor, Sparkles, Wifi } from 'lucide-react';
+
+export function GamingHud({
+  pointerRef,
+  crtEnabled = true,
+  onToggleCrt,
+  gameStarted = false,
+  credits = 1,
+}) {
+  const coordsRef = useRef(null);
+
+  useEffect(() => {
+    let rafId = 0;
+    const updateCoords = () => {
+      if (coordsRef.current && pointerRef?.current) {
+        const nx = Math.abs(pointerRef.current.x) < 0.005 ? 0 : pointerRef.current.x;
+        const ny = Math.abs(pointerRef.current.y) < 0.005 ? 0 : pointerRef.current.y;
+        const xStr = `${nx >= 0 ? '+' : ''}${nx.toFixed(2)}`;
+        const yStr = `${ny >= 0 ? '+' : ''}${ny.toFixed(2)}`;
+        coordsRef.current.textContent = `AIM X:${xStr} Y:${yStr}`;
+      }
+      rafId = requestAnimationFrame(updateCoords);
+    };
+
+    rafId = requestAnimationFrame(updateCoords);
+    return () => cancelAnimationFrame(rafId);
+  }, [pointerRef]);
+
+  return (
+    <div className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-between p-3 sm:p-5 lg:p-6">
+      {/* Corner Arcade Reticle Brackets */}
+      <span className="pointer-events-none fixed top-2.5 left-2.5 h-5 w-5 border-t-2 border-l-2 border-neon-pink/80 sm:top-4 sm:left-4 sm:h-7 sm:w-7" />
+      <span className="pointer-events-none fixed top-2.5 right-2.5 h-5 w-5 border-t-2 border-r-2 border-electric-green/80 sm:top-4 sm:right-4 sm:h-7 sm:w-7" />
+      <span className="pointer-events-none fixed bottom-2.5 left-2.5 h-5 w-5 border-b-2 border-l-2 border-neon-purple/80 sm:bottom-4 sm:left-4 sm:h-7 sm:w-7" />
+      <span className="pointer-events-none fixed right-2.5 bottom-2.5 h-5 w-5 border-r-2 border-b-2 border-neon-pink/80 sm:right-4 sm:bottom-4 sm:h-7 sm:w-7" />
+
+      {/* Top HUD Bar */}
+      <header className="flex flex-wrap items-center justify-between gap-2 px-2 pt-1 sm:px-3">
+        {/* Player Status & Energy Bar */}
+        <div className="arcade-panel pointer-events-auto flex items-center gap-3 px-3 py-1.5 sm:px-4 sm:py-2">
+          <div className="flex items-center gap-2">
+            <span className="h-2.5 w-2.5 bg-electric-green shadow-[0_0_10px_#39ff14]" />
+            <span className="font-display text-[10px] tracking-wider text-white sm:text-xs">
+              P1 // PARNIKA
+            </span>
+          </div>
+
+          <div className="hidden items-center gap-1.5 sm:flex">
+            <span className="font-ui text-[10px] text-neon-pink">AI</span>
+            <div className="flex gap-0.5">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <span
+                  key={i}
+                  className={`h-2.5 w-2 ${
+                    i < 5
+                      ? 'bg-electric-green shadow-[0_0_6px_#39ff14]'
+                      : gameStarted
+                        ? 'bg-neon-pink shadow-[0_0_6px_#ff2a85]'
+                        : 'bg-neon-purple/40'
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Center Stage Telemetry */}
+        <div className="arcade-panel hidden items-center gap-2 px-4 py-1.5 font-ui text-[11px] text-white/85 lg:flex">
+          <Sparkles size={13} className="text-neon-pink" />
+          <span>{gameStarted ? 'STAGE 01 // ENGINE ENGAGED' : 'STAGE 01 // NEURAL ARCADE'}</span>
+        </div>
+
+        {/* Right Arcade Controls */}
+        <div className="pointer-events-auto flex items-center gap-2">
+          <div className="arcade-panel hidden items-center gap-2 px-3 py-1.5 font-ui text-[11px] sm:flex">
+            <span className="text-white/60">CREDITS</span>
+            <span className="font-display text-[11px] text-electric-green">
+              {String(credits).padStart(2, '0')}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={onToggleCrt}
+            className="arcade-panel inline-flex cursor-pointer items-center gap-1.5 px-3 py-1.5 font-ui text-[11px] text-white transition-colors hover:border-electric-green hover:text-electric-green"
+            aria-pressed={crtEnabled}
+            title="Toggle retro CRT scanline overlay"
+          >
+            <Monitor size={13} className={crtEnabled ? 'text-electric-green' : 'text-white/45'} />
+            <span>CRT:{crtEnabled ? 'ON' : 'OFF'}</span>
+          </button>
+        </div>
+      </header>
+
+      {/* Bottom HUD Bar */}
+      <footer className="flex flex-wrap items-center justify-between gap-2 px-2 pb-1 sm:px-3">
+        <div className="arcade-panel flex items-center gap-2.5 px-3 py-1.5 font-ui text-[10px] text-white/80 sm:text-[11px]">
+          <Wifi size={12} className="text-electric-green" />
+          <span ref={coordsRef} className="tabular-nums text-electric-green">
+            AIM X:+0.00 Y:+0.00
+          </span>
+        </div>
+
+        <div className="arcade-panel hidden items-center gap-3 px-3.5 py-1.5 font-ui text-[10px] text-white/75 sm:flex sm:text-[11px]">
+          <span>
+            <strong className="text-neon-pink">[MOUSE]</strong> PARALLAX
+          </span>
+          <span className="text-neon-purple/70">|</span>
+          <span>
+            <strong className="text-electric-green">[ENTER]</strong>{' '}
+            {gameStarted ? 'STANDBY' : 'START GAME'}
+          </span>
+        </div>
+      </footer>
+    </div>
+  );
+}

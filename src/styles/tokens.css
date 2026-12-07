@@ -1,0 +1,65 @@
+:root {
+  /* Palette: Retro Pixel-Art Gaming Universe */
+  --color-bg-void: #050508;
+  --color-bg-surface: #0b0b12;
+  --color-bg-elevated: #141224;
+  --color-bg-panel: rgba(11, 11, 18, 0.86);
+
+  --color-neon-pink: #ff2a85;
+  --color-neon-pink-soft: rgba(255, 42, 133, 0.25);
+  --color-electric-green: #39ff14;
+  --color-electric-green-soft: rgba(57, 255, 20, 0.22);
+  --color-neon-purple: #9d4edd;
+  --color-deep-purple: #5a189a;
+  --color-neon-purple-soft: rgba(157, 78, 221, 0.28);
+
+  --color-text-primary: #f4f4f8;
+  --color-text-secondary: #b8b8d1;
+  --color-text-muted: #767699;
+  --color-border-subtle: #282342;
+
+  /* Pixel Typography */
+  --font-display: 'Press Start 2P', 'Courier New', monospace;
+  --font-ui: 'Silkscreen', 'Courier New', monospace;
+  --font-body: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Fluid Type Scale */
+  --text-xs: clamp(0.6875rem, 0.65rem + 0.2vw, 0.75rem);
+  --text-sm: clamp(0.75rem, 0.72rem + 0.25vw, 0.875rem);
+  --text-base: clamp(0.875rem, 0.82rem + 0.3vw, 1rem);
+  --text-lg: clamp(1rem, 0.92rem + 0.5vw, 1.25rem);
+  --text-xl: clamp(1.25rem, 1.05rem + 1vw, 1.75rem);
+  --text-2xl: clamp(1.5rem, 1.15rem + 1.8vw, 2.5rem);
+
+  /* Spacing Scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+
+  /* Layout & Breakpoint Reference */
+  --container-max: 80rem; /* 1280px */
+  --container-padding: clamp(1rem, 3vw, 2.5rem);
+
+  /* Pixel Styling Primitives */
+  --pixel-border: 2px;
+  --glow-pink: 0 0 12px rgba(255, 42, 133, 0.55);
+  --glow-green: 0 0 12px rgba(57, 255, 20, 0.45);
+  --glow-purple: 0 0 14px rgba(157, 78, 221, 0.55);
+
+  /* Z-Index Layers */
+  --z-canvas: 0;
+  --z-content: 10;
+  --z-hud: 30;
+  --z-modal: 50;
+
+  /* Motion */
+  --duration-fast: 150ms;
+  --duration-base: 260ms;
+  --ease-step: steps(4, end);
+}

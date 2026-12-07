@@ -1,0 +1,1 @@
+export { WebGLErrorBoundary } from './WebGLErrorBoundary';
