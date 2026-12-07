@@ -6,6 +6,7 @@ import { gsap } from '@utils/gsap';
 export function CameraRig({
   pointerRef,
   scrollProgressRef,
+  levelTwoProgressRef,
   gameStarted = false,
   reducedMotion = false,
 }) {
@@ -40,11 +41,12 @@ export function CameraRig({
     const px = reducedMotion ? 0 : pointerRef?.current?.x ?? 0;
     const py = reducedMotion ? 0 : pointerRef?.current?.y ?? 0;
     const scroll = scrollProgressRef?.current ?? 0;
+    const levelTwo = levelTwoProgressRef?.current ?? 0;
 
-    // Subtle glide into Level 01 depth as user scrolls past Hero
-    const scrollOffsetX = scroll * -0.45;
-    const scrollOffsetY = scroll * -0.35;
-    const scrollOffsetZ = scroll * 0.45;
+    // Smooth camera glide: Hero -> Level 01 -> centered wide view for Level 02 Skills Universe
+    const scrollOffsetX = scroll * -0.45 * (1 - levelTwo);
+    const scrollOffsetY = scroll * -0.35 * (1 - levelTwo) + levelTwo * 0.2;
+    const scrollOffsetZ = scroll * 0.45 + levelTwo * 1.15;
 
     const targetX = px * 0.65 + scrollOffsetX;
     const targetY = 0.25 + py * 0.4 + scrollOffsetY;
@@ -61,7 +63,11 @@ export function CameraRig({
       cam.updateProjectionMatrix();
     }
 
-    cam.lookAt(px * 0.18 + scroll * -0.15, py * 0.1 + scroll * -0.12, 0);
+    cam.lookAt(
+      px * 0.18 + scroll * -0.15 * (1 - levelTwo),
+      py * 0.1 + scroll * -0.12 * (1 - levelTwo) + levelTwo * 0.18,
+      0
+    );
   });
 
   return null;

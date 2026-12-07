@@ -5,6 +5,7 @@ import * as THREE from 'three';
 export function RetroAvatar({
   pointerRef,
   scrollProgressRef,
+  levelTwoProgressRef,
   gameStarted = false,
   levelOneComplete = false,
   reducedMotion = false,
@@ -36,16 +37,24 @@ export function RetroAvatar({
     const px = pointerRef?.current?.x ?? 0;
     const py = pointerRef?.current?.y ?? 0;
     const scroll = scrollProgressRef?.current ?? 0;
+    const levelTwo = levelTwoProgressRef?.current ?? 0;
 
     if (rootRef.current) {
       const energized = gameStarted || levelOneComplete;
       const hoverY = reducedMotion ? 0 : Math.sin(t * (energized ? 3.2 : 1.9)) * 0.14;
       const boostY = energized ? 0.2 : 0;
 
-      const targetX = THREE.MathUtils.lerp(basePosition[0], levelOnePosition[0], scroll);
-      const targetY =
-        THREE.MathUtils.lerp(basePosition[1], levelOnePosition[1], scroll) + hoverY + boostY;
-      const targetZ = THREE.MathUtils.lerp(basePosition[2], levelOnePosition[2], scroll);
+      const l1X = THREE.MathUtils.lerp(basePosition[0], levelOnePosition[0], scroll);
+      const l1Y = THREE.MathUtils.lerp(basePosition[1], levelOnePosition[1], scroll);
+      const l1Z = THREE.MathUtils.lerp(basePosition[2], levelOnePosition[2], scroll);
+
+      const targetX = THREE.MathUtils.lerp(l1X, 0, levelTwo);
+      const targetY = THREE.MathUtils.lerp(l1Y, 0.35, levelTwo) + hoverY + boostY;
+      const targetZ = THREE.MathUtils.lerp(l1Z, -4.4, levelTwo);
+
+      const targetScale = baseScale * THREE.MathUtils.lerp(1, 0.52, levelTwo);
+      const nextScale = THREE.MathUtils.damp(rootRef.current.scale.x, targetScale, 4.5, delta);
+      rootRef.current.scale.setScalar(nextScale);
 
       rootRef.current.position.x = THREE.MathUtils.damp(
         rootRef.current.position.x,

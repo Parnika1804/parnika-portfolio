@@ -138,6 +138,7 @@ function AlgorithmPrism({ position, scale = 1, reducedMotion, completed }) {
 
 export function LevelOneArtifacts({
   scrollProgressRef,
+  levelTwoProgressRef,
   levelOneComplete = false,
   reducedMotion = false,
 }) {
@@ -148,7 +149,10 @@ export function LevelOneArtifacts({
   useFrame((_, delta) => {
     if (!groupRef.current) return;
     const progress = scrollProgressRef?.current ?? 0;
-    const reveal = THREE.MathUtils.clamp((progress - 0.2) / 0.55, 0, 1);
+    const levelTwo = levelTwoProgressRef?.current ?? 0;
+    const enterReveal = THREE.MathUtils.clamp((progress - 0.2) / 0.55, 0, 1);
+    const exitFade = 1 - THREE.MathUtils.clamp((levelTwo - 0.1) / 0.45, 0, 1);
+    const reveal = enterReveal * exitFade;
 
     const targetScale = Math.max(0.001, reveal);
     const currentScale = THREE.MathUtils.damp(

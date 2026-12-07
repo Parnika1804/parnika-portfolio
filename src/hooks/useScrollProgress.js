@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 export function useScrollProgress() {
   const scrollProgressRef = useRef(0);
+  const levelTwoProgressRef = useRef(0);
   const [activeLevel, setActiveLevel] = useState('HERO');
 
   useEffect(() => {
@@ -10,11 +11,30 @@ export function useScrollProgress() {
     const update = () => {
       const viewportHeight = window.innerHeight || 1;
       const scrollY = window.scrollY || 0;
-      const progress = Math.min(1, Math.max(0, scrollY / viewportHeight));
-      scrollProgressRef.current = progress;
+
+      const levelOneEl = document.getElementById('level-01');
+      const levelTwoEl = document.getElementById('level-02');
+
+      const levelOneTop = levelOneEl ? levelOneEl.offsetTop : viewportHeight;
+      const levelTwoTop = levelTwoEl ? levelTwoEl.offsetTop : viewportHeight * 2;
+
+      const p1 = Math.min(1, Math.max(0, scrollY / Math.max(1, levelOneTop)));
+      const p2Range = Math.max(1, levelTwoTop - levelOneTop);
+      const p2 = Math.min(
+        1,
+        Math.max(0, (scrollY - levelOneTop + viewportHeight * 0.25) / p2Range)
+      );
+
+      scrollProgressRef.current = p1;
+      levelTwoProgressRef.current = p2;
 
       setActiveLevel((prev) => {
-        const next = progress >= 0.42 ? 'LEVEL_01' : 'HERO';
+        let next = 'HERO';
+        if (scrollY >= levelTwoTop - viewportHeight * 0.45) {
+          next = 'LEVEL_02';
+        } else if (scrollY >= levelOneTop - viewportHeight * 0.55) {
+          next = 'LEVEL_01';
+        }
         return prev === next ? prev : next;
       });
     };
@@ -35,5 +55,5 @@ export function useScrollProgress() {
     };
   }, []);
 
-  return { scrollProgressRef, activeLevel };
+  return { scrollProgressRef, levelTwoProgressRef, activeLevel };
 }

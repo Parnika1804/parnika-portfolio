@@ -8,6 +8,8 @@ export function GamingHud({
   gameStarted = false,
   activeLevel = 'HERO',
   levelOneComplete = false,
+  levelTwoProgress = 0,
+  levelTwoComplete = false,
   credits = 1,
 }) {
   const coordsRef = useRef(null);
@@ -68,17 +70,32 @@ export function GamingHud({
         </div>
 
         {/* Center Stage Telemetry */}
-        <div className="arcade-panel hidden items-center gap-2 px-4 py-1.5 font-ui text-[11px] text-white/85 lg:flex">
+        <div className="arcade-panel hidden items-center gap-2.5 px-4 py-1.5 font-ui text-[11px] text-white/85 lg:flex">
           <Sparkles size={13} className="text-neon-pink" />
           <span>
-            {activeLevel === 'LEVEL_01'
-              ? levelOneComplete
-                ? 'LEVEL 01 // ABOUT ME [CLEARED]'
-                : 'LEVEL 01 // ABOUT ME'
-              : gameStarted
-                ? 'STAGE 01 // ENGINE ENGAGED'
-                : 'STAGE 01 // NEURAL ARCADE'}
+            {activeLevel === 'LEVEL_02'
+              ? levelTwoComplete
+                ? 'LEVEL 02 // SKILLS UNIVERSE [CLEARED]'
+                : 'LEVEL 02 // SKILLS UNIVERSE'
+              : activeLevel === 'LEVEL_01'
+                ? levelOneComplete
+                  ? 'LEVEL 01 // ABOUT ME [CLEARED]'
+                  : 'LEVEL 01 // ABOUT ME'
+                : gameStarted
+                  ? 'STAGE 01 // ENGINE ENGAGED'
+                  : 'STAGE 01 // NEURAL ARCADE'}
           </span>
+          {(activeLevel === 'LEVEL_02' || levelTwoProgress > 0) && (
+            <span
+              className={`border px-1.5 py-0.5 text-[10px] ${
+                levelTwoComplete
+                  ? 'border-electric-green/80 bg-electric-green/15 text-electric-green'
+                  : 'border-neon-pink/70 bg-neon-pink/15 text-neon-pink'
+              }`}
+            >
+              L2:{levelTwoProgress}%
+            </span>
+          )}
         </div>
 
         {/* Right Arcade Controls */}
