@@ -197,6 +197,7 @@ function CategoryPulsePacket({ start, end, color, phase, reducedMotion }) {
 
 export function SkillsUniverse3D({
   levelTwoProgressRef,
+  levelThreeProgressRef,
   activeCategory = 'all',
   hoveredSkillId = null,
   selectedSkillId = null,
@@ -221,7 +222,10 @@ export function SkillsUniverse3D({
   useFrame((state, delta) => {
     if (!rootRef.current) return;
     const progress = levelTwoProgressRef?.current ?? 0;
-    const reveal = THREE.MathUtils.clamp((progress - 0.12) / 0.58, 0, 1);
+    const levelThree = levelThreeProgressRef?.current ?? 0;
+    const enterReveal = THREE.MathUtils.clamp((progress - 0.12) / 0.58, 0, 1);
+    const exitFade = 1 - THREE.MathUtils.clamp((levelThree - 0.08) / 0.45, 0, 1);
+    const reveal = enterReveal * exitFade;
 
     const targetScale = Math.max(0.001, reveal);
     const nextScale = THREE.MathUtils.damp(rootRef.current.scale.x, targetScale, 5.2, delta);

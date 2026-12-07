@@ -1,0 +1,98 @@
+export const PROJECTS = [
+  {
+    id: 'moneyverse',
+    missionCode: 'MISSION 01',
+    title: 'MONEYVERSE',
+    category: 'FINTECH • AI MENTOR',
+    accent: 'green',
+    color: '#39ff14',
+    summary:
+      'Financial literacy platform combining personal finance and business simulations, interactive learning modules, and a Groq-powered AI Mentor.',
+    description:
+      'Moneyverse transforms financial education into an interactive experience where learners practice personal budgeting and business decision-making inside guided simulations, reinforce concepts through structured learning modules, and receive real-time explanations from a Groq-powered AI Mentor.',
+    techStack: ['React', 'JavaScript', 'Node.js', 'Groq AI', 'Interactive Simulations'],
+    features: [
+      'Personal finance and business simulation environments for hands-on decision making',
+      'Structured financial literacy learning modules with progressive concepts',
+      'Groq-powered AI Mentor providing fast, context-aware financial guidance',
+      'Interactive scenario outcomes designed to build real-world money intuition',
+    ],
+    githubUrl: null,
+    liveDemoUrl: null,
+    galleryPosition: [-2.6, 0.28, -0.35],
+    galleryRotationY: 0.24,
+    compactPosition: [-1.15, 0.88, -0.45],
+  },
+  {
+    id: 'sahara',
+    missionCode: 'MISSION 02',
+    title: 'SAHARA',
+    category: 'SAFETY • EMERGENCY SOS',
+    accent: 'pink',
+    color: '#ff2a85',
+    summary:
+      'Emergency SOS application powered by Firebase with live GPS tracking, nearby volunteer coordination, and real-time communication.',
+    description:
+      'Sahara is an emergency response platform engineered to minimize critical reaction time during urgent situations. Built on Firebase, it pairs instant SOS triggers with live GPS tracking, coordinated volunteer dispatch, and real-time communication between requesters and responders.',
+    techStack: ['Firebase', 'GPS Tracking', 'Real-Time Sync', 'JavaScript', 'Web App'],
+    features: [
+      'Rapid Emergency SOS alert broadcasting for high-urgency moments',
+      'Live GPS location tracking to guide nearby responders accurately',
+      'Volunteer coordination workflow connecting people in need with active helpers',
+      'Real-time communication channel backed by Firebase synchronization',
+    ],
+    githubUrl: null,
+    liveDemoUrl: null,
+    galleryPosition: [-0.88, 0.44, 0.14],
+    galleryRotationY: 0.08,
+    compactPosition: [1.15, 0.88, -0.45],
+  },
+  {
+    id: 'pulsetag',
+    missionCode: 'MISSION 03',
+    title: 'PULSETAG',
+    category: 'HEALTHTECH • OFFLINE QR',
+    accent: 'purple',
+    color: '#9d4edd',
+    summary:
+      'Offline QR-based medical identification platform giving instant access to critical patient information without internet connectivity.',
+    description:
+      'PulseTag encodes essential medical identity details into portable, offline-scannable QR codes so first responders and caregivers can retrieve life-critical health information immediately—even in low-connectivity or zero-network emergency environments.',
+    techStack: ['Offline QR Encoding', 'JavaScript', 'Web Standards', 'HealthTech UI'],
+    features: [
+      'Fully offline QR-based medical ID readable without network access',
+      'Instant retrieval of vital emergency medical details and contacts',
+      'Compact scannable tag design built for rapid first-responder triage',
+      'Lightweight, accessible interface focused on clarity under pressure',
+    ],
+    githubUrl: null,
+    liveDemoUrl: null,
+    galleryPosition: [0.88, 0.44, 0.14],
+    galleryRotationY: -0.08,
+    compactPosition: [-1.15, -0.68, -0.45],
+  },
+  {
+    id: 'dosesure',
+    missionCode: 'MISSION 04',
+    title: 'DOSESURE',
+    category: 'AI / ML • TEMPORAL GNN',
+    accent: 'green',
+    color: '#39ff14',
+    summary:
+      'Temporal Graph Neural Network project designed for predictive healthcare analysis across time-evolving clinical interactions.',
+    description:
+      'DoseSure leverages Temporal Graph Neural Networks (TGNN) to model dynamic, time-dependent relationships in healthcare data, capturing evolving clinical patterns to support predictive healthcare analysis and risk forecasting.',
+    techStack: ['Python', 'PyTorch', 'Temporal GNN', 'Deep Learning', 'Predictive Analytics'],
+    features: [
+      'Temporal Graph Neural Network architecture modeling dynamic clinical graphs',
+      'Time-aware predictive healthcare analysis over sequential patient events',
+      'Deep graph representation learning for complex clinical interactions',
+      'Structured model training and evaluation workflow for healthcare insights',
+    ],
+    githubUrl: null,
+    liveDemoUrl: null,
+    galleryPosition: [2.6, 0.28, -0.35],
+    galleryRotationY: -0.24,
+    compactPosition: [1.15, -0.68, -0.45],
+  },
+];

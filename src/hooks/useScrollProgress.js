@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 export function useScrollProgress() {
   const scrollProgressRef = useRef(0);
   const levelTwoProgressRef = useRef(0);
+  const levelThreeProgressRef = useRef(0);
   const [activeLevel, setActiveLevel] = useState('HERO');
 
   useEffect(() => {
@@ -14,23 +15,35 @@ export function useScrollProgress() {
 
       const levelOneEl = document.getElementById('level-01');
       const levelTwoEl = document.getElementById('level-02');
+      const levelThreeEl = document.getElementById('level-03');
 
       const levelOneTop = levelOneEl ? levelOneEl.offsetTop : viewportHeight;
       const levelTwoTop = levelTwoEl ? levelTwoEl.offsetTop : viewportHeight * 2;
+      const levelThreeTop = levelThreeEl ? levelThreeEl.offsetTop : viewportHeight * 3;
 
       const p1 = Math.min(1, Math.max(0, scrollY / Math.max(1, levelOneTop)));
+
       const p2Range = Math.max(1, levelTwoTop - levelOneTop);
       const p2 = Math.min(
         1,
         Math.max(0, (scrollY - levelOneTop + viewportHeight * 0.25) / p2Range)
       );
 
+      const p3Range = Math.max(1, levelThreeTop - levelTwoTop);
+      const p3 = Math.min(
+        1,
+        Math.max(0, (scrollY - levelTwoTop + viewportHeight * 0.25) / p3Range)
+      );
+
       scrollProgressRef.current = p1;
       levelTwoProgressRef.current = p2;
+      levelThreeProgressRef.current = p3;
 
       setActiveLevel((prev) => {
         let next = 'HERO';
-        if (scrollY >= levelTwoTop - viewportHeight * 0.45) {
+        if (scrollY >= levelThreeTop - viewportHeight * 0.45) {
+          next = 'LEVEL_03';
+        } else if (scrollY >= levelTwoTop - viewportHeight * 0.45) {
           next = 'LEVEL_02';
         } else if (scrollY >= levelOneTop - viewportHeight * 0.55) {
           next = 'LEVEL_01';
@@ -55,5 +68,5 @@ export function useScrollProgress() {
     };
   }, []);
 
-  return { scrollProgressRef, levelTwoProgressRef, activeLevel };
+  return { scrollProgressRef, levelTwoProgressRef, levelThreeProgressRef, activeLevel };
 }

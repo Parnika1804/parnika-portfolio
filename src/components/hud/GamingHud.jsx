@@ -10,6 +10,8 @@ export function GamingHud({
   levelOneComplete = false,
   levelTwoProgress = 0,
   levelTwoComplete = false,
+  levelThreeProgress = 0,
+  levelThreeComplete = false,
   credits = 1,
 }) {
   const coordsRef = useRef(null);
@@ -73,19 +75,23 @@ export function GamingHud({
         <div className="arcade-panel hidden items-center gap-2.5 px-4 py-1.5 font-ui text-[11px] text-white/85 lg:flex">
           <Sparkles size={13} className="text-neon-pink" />
           <span>
-            {activeLevel === 'LEVEL_02'
-              ? levelTwoComplete
-                ? 'LEVEL 02 // SKILLS UNIVERSE [CLEARED]'
-                : 'LEVEL 02 // SKILLS UNIVERSE'
-              : activeLevel === 'LEVEL_01'
-                ? levelOneComplete
-                  ? 'LEVEL 01 // ABOUT ME [CLEARED]'
-                  : 'LEVEL 01 // ABOUT ME'
-                : gameStarted
-                  ? 'STAGE 01 // ENGINE ENGAGED'
-                  : 'STAGE 01 // NEURAL ARCADE'}
+            {activeLevel === 'LEVEL_03'
+              ? levelThreeComplete
+                ? 'LEVEL 03 // PROJECTS SHOWCASE [CLEARED]'
+                : 'LEVEL 03 // PROJECTS SHOWCASE'
+              : activeLevel === 'LEVEL_02'
+                ? levelTwoComplete
+                  ? 'LEVEL 02 // SKILLS UNIVERSE [CLEARED]'
+                  : 'LEVEL 02 // SKILLS UNIVERSE'
+                : activeLevel === 'LEVEL_01'
+                  ? levelOneComplete
+                    ? 'LEVEL 01 // ABOUT ME [CLEARED]'
+                    : 'LEVEL 01 // ABOUT ME'
+                  : gameStarted
+                    ? 'STAGE 01 // ENGINE ENGAGED'
+                    : 'STAGE 01 // NEURAL ARCADE'}
           </span>
-          {(activeLevel === 'LEVEL_02' || levelTwoProgress > 0) && (
+          {(activeLevel === 'LEVEL_02' || levelTwoProgress > 0) && activeLevel !== 'LEVEL_03' && (
             <span
               className={`border px-1.5 py-0.5 text-[10px] ${
                 levelTwoComplete
@@ -94,6 +100,17 @@ export function GamingHud({
               }`}
             >
               L2:{levelTwoProgress}%
+            </span>
+          )}
+          {(activeLevel === 'LEVEL_03' || levelThreeProgress > 0) && (
+            <span
+              className={`border px-1.5 py-0.5 text-[10px] ${
+                levelThreeComplete
+                  ? 'border-electric-green/80 bg-electric-green/15 text-electric-green'
+                  : 'border-neon-purple/80 bg-neon-purple/20 text-neon-purple'
+              }`}
+            >
+              L3:{levelThreeProgress}%
             </span>
           )}
         </div>

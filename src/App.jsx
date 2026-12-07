@@ -1,9 +1,16 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
-import { ArcadeLoader, CrtOverlay, GamingHud, MainLayout } from '@components';
+import {
+  ArcadeLoader,
+  CrtOverlay,
+  GamingHud,
+  MainLayout,
+  ProjectDetailPanel,
+} from '@components';
 import { HeroScene, SceneCanvas } from '@scenes';
-import { AboutSection, HeroSection, SkillsSection } from '@sections';
+import { AboutSection, HeroSection, ProjectsSection, SkillsSection } from '@sections';
 import { ALL_SKILLS } from '@constants/skills';
+import { PROJECTS } from '@constants/projects';
 import { usePointerParallax } from '@hooks/usePointerParallax';
 import { useReducedMotion } from '@hooks/useReducedMotion';
 import { useScrollProgress } from '@hooks/useScrollProgress';
@@ -11,7 +18,8 @@ import { useScrollProgress } from '@hooks/useScrollProgress';
 export function App() {
   const reducedMotion = useReducedMotion();
   const { pointerRef, parallaxX, parallaxY } = usePointerParallax(reducedMotion);
-  const { scrollProgressRef, levelTwoProgressRef, activeLevel } = useScrollProgress();
+  const { scrollProgressRef, levelTwoProgressRef, levelThreeProgressRef, activeLevel } =
+    useScrollProgress();
 
   const [sceneReady, setSceneReady] = useState(false);
   const [crtEnabled, setCrtEnabled] = useState(true);
@@ -19,6 +27,8 @@ export function App() {
   const [levelOneComplete, setLevelOneComplete] = useState(false);
   const [levelTwoProgress, setLevelTwoProgress] = useState(0);
   const [levelTwoComplete, setLevelTwoComplete] = useState(false);
+  const [levelThreeProgress, setLevelThreeProgress] = useState(0);
+  const [levelThreeComplete, setLevelThreeComplete] = useState(false);
   const [credits, setCredits] = useState(1);
 
   // Level 02 Skills Universe shared interactive state (3D Canvas <-> UI Deck)
@@ -26,6 +36,12 @@ export function App() {
   const [hoveredSkillId, setHoveredSkillId] = useState(null);
   const [selectedSkillId, setSelectedSkillId] = useState('python');
   const [inspectedSkillIds, setInspectedSkillIds] = useState(() => new Set(['python']));
+
+  // Level 03 Projects Showcase shared interactive state (3D Canvas <-> Gallery & Detail Panel)
+  const [hoveredProjectId, setHoveredProjectId] = useState(null);
+  const [selectedProjectId, setSelectedProjectId] = useState('moneyverse');
+  const [isProjectPanelOpen, setIsProjectPanelOpen] = useState(false);
+  const [inspectedProjectIds, setInspectedProjectIds] = useState(() => new Set());
 
   const handleSceneReady = useCallback(() => {
     setSceneReady(true);
@@ -75,6 +91,37 @@ export function App() {
     setLevelTwoComplete(completed);
   }, []);
 
+  const handleSelectProject = useCallback((projectId, openPanel = true) => {
+    setSelectedProjectId(projectId);
+    setInspectedProjectIds((prev) => {
+      if (prev.has(projectId)) return prev;
+      const next = new Set(prev);
+      next.add(projectId);
+      return next;
+    });
+    if (openPanel) {
+      setIsProjectPanelOpen(true);
+    }
+  }, []);
+
+  const handleCloseProjectPanel = useCallback(() => {
+    setIsProjectPanelOpen(false);
+  }, []);
+
+  const handleSyncAllProjects = useCallback(() => {
+    setInspectedProjectIds(new Set(PROJECTS.map((project) => project.id)));
+  }, []);
+
+  const handleLevelThreeProgressChange = useCallback((progress, completed) => {
+    setLevelThreeProgress(progress);
+    setLevelThreeComplete(completed);
+  }, []);
+
+  const selectedProject = useMemo(
+    () => PROJECTS.find((p) => p.id === selectedProjectId) ?? PROJECTS[0],
+    [selectedProjectId]
+  );
+
   return (
     <MotionConfig reducedMotion="user">
       <ArcadeLoader isReady={sceneReady} />
@@ -88,7 +135,15 @@ export function App() {
         levelOneComplete={levelOneComplete}
         levelTwoProgress={levelTwoProgress}
         levelTwoComplete={levelTwoComplete}
+        levelThreeProgress={levelThreeProgress}
+        levelThreeComplete={levelThreeComplete}
         credits={credits}
+      />
+      <ProjectDetailPanel
+        project={selectedProject}
+        isOpen={isProjectPanelOpen}
+        onClose={handleCloseProjectPanel}
+        onSelectProject={handleSelectProject}
       />
       <MainLayout
         scene={
@@ -97,14 +152,21 @@ export function App() {
               pointerRef={pointerRef}
               scrollProgressRef={scrollProgressRef}
               levelTwoProgressRef={levelTwoProgressRef}
+              levelThreeProgressRef={levelThreeProgressRef}
               gameStarted={gameStarted}
               levelOneComplete={levelOneComplete}
               levelTwoComplete={levelTwoComplete}
+              levelThreeComplete={levelThreeComplete}
               activeSkillCategory={activeSkillCategory}
               hoveredSkillId={hoveredSkillId}
               selectedSkillId={selectedSkillId}
               onHoverSkill={setHoveredSkillId}
               onSelectSkill={handleSelectSkill}
+              hoveredProjectId={hoveredProjectId}
+              selectedProjectId={selectedProjectId}
+              inspectedProjectIds={inspectedProjectIds}
+              onHoverProject={setHoveredProjectId}
+              onSelectProject={handleSelectProject}
               onReady={handleSceneReady}
             />
           </SceneCanvas>
@@ -128,6 +190,15 @@ export function App() {
           inspectedSkillIds={inspectedSkillIds}
           onSyncAllSkills={handleSyncAllSkills}
           onProgressChange={handleLevelTwoProgressChange}
+        />
+        <ProjectsSection
+          hoveredProjectId={hoveredProjectId}
+          onHoverProject={setHoveredProjectId}
+          selectedProjectId={selectedProjectId}
+          onSelectProject={handleSelectProject}
+          inspectedProjectIds={inspectedProjectIds}
+          onSyncAllProjects={handleSyncAllProjects}
+          onProgressChange={handleLevelThreeProgressChange}
         />
       </MainLayout>
     </MotionConfig>

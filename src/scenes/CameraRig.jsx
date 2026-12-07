@@ -7,6 +7,7 @@ export function CameraRig({
   pointerRef,
   scrollProgressRef,
   levelTwoProgressRef,
+  levelThreeProgressRef,
   gameStarted = false,
   reducedMotion = false,
 }) {
@@ -42,11 +43,12 @@ export function CameraRig({
     const py = reducedMotion ? 0 : pointerRef?.current?.y ?? 0;
     const scroll = scrollProgressRef?.current ?? 0;
     const levelTwo = levelTwoProgressRef?.current ?? 0;
+    const levelThree = levelThreeProgressRef?.current ?? 0;
 
-    // Smooth camera glide: Hero -> Level 01 -> centered wide view for Level 02 Skills Universe
+    // Smooth camera glide: Hero -> Level 01 -> Level 02 Skills -> Level 03 Projects Gallery
     const scrollOffsetX = scroll * -0.45 * (1 - levelTwo);
-    const scrollOffsetY = scroll * -0.35 * (1 - levelTwo) + levelTwo * 0.2;
-    const scrollOffsetZ = scroll * 0.45 + levelTwo * 1.15;
+    const scrollOffsetY = scroll * -0.35 * (1 - levelTwo) + levelTwo * 0.2 + levelThree * 0.1;
+    const scrollOffsetZ = scroll * 0.45 + levelTwo * 1.15 + levelThree * 0.35;
 
     const targetX = px * 0.65 + scrollOffsetX;
     const targetY = 0.25 + py * 0.4 + scrollOffsetY;
