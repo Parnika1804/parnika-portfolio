@@ -6,6 +6,8 @@ export function GamingHud({
   crtEnabled = true,
   onToggleCrt,
   gameStarted = false,
+  activeLevel = 'HERO',
+  levelOneComplete = false,
   credits = 1,
 }) {
   const coordsRef = useRef(null);
@@ -68,7 +70,15 @@ export function GamingHud({
         {/* Center Stage Telemetry */}
         <div className="arcade-panel hidden items-center gap-2 px-4 py-1.5 font-ui text-[11px] text-white/85 lg:flex">
           <Sparkles size={13} className="text-neon-pink" />
-          <span>{gameStarted ? 'STAGE 01 // ENGINE ENGAGED' : 'STAGE 01 // NEURAL ARCADE'}</span>
+          <span>
+            {activeLevel === 'LEVEL_01'
+              ? levelOneComplete
+                ? 'LEVEL 01 // ABOUT ME [CLEARED]'
+                : 'LEVEL 01 // ABOUT ME'
+              : gameStarted
+                ? 'STAGE 01 // ENGINE ENGAGED'
+                : 'STAGE 01 // NEURAL ARCADE'}
+          </span>
         </div>
 
         {/* Right Arcade Controls */}

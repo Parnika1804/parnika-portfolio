@@ -3,14 +3,19 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { gsap } from '@utils/gsap';
 
-export function CameraRig({ pointerRef, gameStarted = false, reducedMotion = false }) {
+export function CameraRig({
+  pointerRef,
+  scrollProgressRef,
+  gameStarted = false,
+  reducedMotion = false,
+}) {
   const size = useThree((s) => s.size);
   const rigRef = useRef({ z: 5.8, fov: 44 });
 
   useEffect(() => {
     const isCompact = size.width < 768;
-    const targetZ = gameStarted ? (isCompact ? 5.6 : 4.55) : isCompact ? 6.8 : 5.8;
-    const targetFov = gameStarted ? 50 : isCompact ? 48 : 44;
+    const targetZ = gameStarted ? (isCompact ? 5.6 : 4.75) : isCompact ? 6.8 : 5.8;
+    const targetFov = gameStarted ? 49 : isCompact ? 48 : 44;
 
     if (reducedMotion) {
       rigRef.current.z = targetZ;
@@ -34,14 +39,21 @@ export function CameraRig({ pointerRef, gameStarted = false, reducedMotion = fal
     const cam = state.camera;
     const px = reducedMotion ? 0 : pointerRef?.current?.x ?? 0;
     const py = reducedMotion ? 0 : pointerRef?.current?.y ?? 0;
+    const scroll = scrollProgressRef?.current ?? 0;
 
-    const targetX = px * 0.65;
-    const targetY = 0.25 + py * 0.4;
+    // Subtle glide into Level 01 depth as user scrolls past Hero
+    const scrollOffsetX = scroll * -0.45;
+    const scrollOffsetY = scroll * -0.35;
+    const scrollOffsetZ = scroll * 0.45;
+
+    const targetX = px * 0.65 + scrollOffsetX;
+    const targetY = 0.25 + py * 0.4 + scrollOffsetY;
+    const targetZ = rigRef.current.z + scrollOffsetZ;
 
     cam.position.set(
       THREE.MathUtils.damp(cam.position.x, targetX, 3.8, delta),
       THREE.MathUtils.damp(cam.position.y, targetY, 3.8, delta),
-      THREE.MathUtils.damp(cam.position.z, rigRef.current.z, 4.2, delta)
+      THREE.MathUtils.damp(cam.position.z, targetZ, 4.2, delta)
     );
 
     if ('fov' in cam && Math.abs(cam.fov - rigRef.current.fov) > 0.02) {
@@ -49,7 +61,7 @@ export function CameraRig({ pointerRef, gameStarted = false, reducedMotion = fal
       cam.updateProjectionMatrix();
     }
 
-    cam.lookAt(px * 0.18, py * 0.1, 0);
+    cam.lookAt(px * 0.18 + scroll * -0.15, py * 0.1 + scroll * -0.12, 0);
   });
 
   return null;

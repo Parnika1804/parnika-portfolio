@@ -2,7 +2,13 @@ import { useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 
-export function RetroAvatar({ pointerRef, gameStarted = false, reducedMotion = false }) {
+export function RetroAvatar({
+  pointerRef,
+  scrollProgressRef,
+  gameStarted = false,
+  levelOneComplete = false,
+  reducedMotion = false,
+}) {
   const rootRef = useRef(null);
   const headRef = useRef(null);
   const haloRef = useRef(null);
@@ -19,21 +25,31 @@ export function RetroAvatar({ pointerRef, gameStarted = false, reducedMotion = f
     () => (isCompact ? [0, 1.05, -0.35] : [2.05, -0.15, 0.1]),
     [isCompact]
   );
+  const levelOnePosition = useMemo(
+    () => (isCompact ? [0, 1.25, -1.2] : [-2.35, -0.25, -0.4]),
+    [isCompact]
+  );
   const baseScale = isCompact ? 0.68 : 0.96;
 
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
     const px = pointerRef?.current?.x ?? 0;
     const py = pointerRef?.current?.y ?? 0;
+    const scroll = scrollProgressRef?.current ?? 0;
 
     if (rootRef.current) {
-      const hoverY = reducedMotion ? 0 : Math.sin(t * (gameStarted ? 3.2 : 1.9)) * 0.14;
-      const boostY = gameStarted ? 0.22 : 0;
-      const targetY = basePosition[1] + hoverY + boostY;
+      const energized = gameStarted || levelOneComplete;
+      const hoverY = reducedMotion ? 0 : Math.sin(t * (energized ? 3.2 : 1.9)) * 0.14;
+      const boostY = energized ? 0.2 : 0;
+
+      const targetX = THREE.MathUtils.lerp(basePosition[0], levelOnePosition[0], scroll);
+      const targetY =
+        THREE.MathUtils.lerp(basePosition[1], levelOnePosition[1], scroll) + hoverY + boostY;
+      const targetZ = THREE.MathUtils.lerp(basePosition[2], levelOnePosition[2], scroll);
 
       rootRef.current.position.x = THREE.MathUtils.damp(
         rootRef.current.position.x,
-        basePosition[0],
+        targetX,
         4.5,
         delta
       );
@@ -45,12 +61,15 @@ export function RetroAvatar({ pointerRef, gameStarted = false, reducedMotion = f
       );
       rootRef.current.position.z = THREE.MathUtils.damp(
         rootRef.current.position.z,
-        basePosition[2],
+        targetZ,
         4.5,
         delta
       );
 
-      const targetBodyRotY = (isCompact ? 0 : -0.32) + (reducedMotion ? 0 : px * 0.22);
+      const heroYaw = isCompact ? 0 : -0.32;
+      const levelOneYaw = isCompact ? 0 : 0.38;
+      const targetBodyRotY =
+        THREE.MathUtils.lerp(heroYaw, levelOneYaw, scroll) + (reducedMotion ? 0 : px * 0.22);
       rootRef.current.rotation.y = THREE.MathUtils.damp(
         rootRef.current.rotation.y,
         targetBodyRotY,
