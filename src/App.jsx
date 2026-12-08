@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import {
   ArcadeLoader,
@@ -8,9 +8,16 @@ import {
   ProjectDetailPanel,
 } from '@components';
 import { HeroScene, SceneCanvas } from '@scenes';
-import { AboutSection, HeroSection, ProjectsSection, SkillsSection } from '@sections';
+import {
+  AboutSection,
+  ExperienceSection,
+  HeroSection,
+  ProjectsSection,
+  SkillsSection,
+} from '@sections';
 import { ALL_SKILLS } from '@constants/skills';
 import { PROJECTS } from '@constants/projects';
+import { ACHIEVEMENTS } from '@constants/experience';
 import { usePointerParallax } from '@hooks/usePointerParallax';
 import { useReducedMotion } from '@hooks/useReducedMotion';
 import { useScrollProgress } from '@hooks/useScrollProgress';
@@ -18,8 +25,13 @@ import { useScrollProgress } from '@hooks/useScrollProgress';
 export function App() {
   const reducedMotion = useReducedMotion();
   const { pointerRef, parallaxX, parallaxY } = usePointerParallax(reducedMotion);
-  const { scrollProgressRef, levelTwoProgressRef, levelThreeProgressRef, activeLevel } =
-    useScrollProgress();
+  const {
+    scrollProgressRef,
+    levelTwoProgressRef,
+    levelThreeProgressRef,
+    levelFourProgressRef,
+    activeLevel,
+  } = useScrollProgress();
 
   const [sceneReady, setSceneReady] = useState(false);
   const [crtEnabled, setCrtEnabled] = useState(true);
@@ -29,6 +41,8 @@ export function App() {
   const [levelTwoComplete, setLevelTwoComplete] = useState(false);
   const [levelThreeProgress, setLevelThreeProgress] = useState(0);
   const [levelThreeComplete, setLevelThreeComplete] = useState(false);
+  const [levelFourProgress, setLevelFourProgress] = useState(0);
+  const [levelFourComplete, setLevelFourComplete] = useState(false);
   const [credits, setCredits] = useState(1);
 
   // Level 02 Skills Universe shared interactive state (3D Canvas <-> UI Deck)
@@ -42,6 +56,27 @@ export function App() {
   const [selectedProjectId, setSelectedProjectId] = useState('moneyverse');
   const [isProjectPanelOpen, setIsProjectPanelOpen] = useState(false);
   const [inspectedProjectIds, setInspectedProjectIds] = useState(() => new Set());
+
+  // Level 04 Experience & Achievements shared interactive state (3D Trophy Vault <-> Badges)
+  const [hoveredAchievementId, setHoveredAchievementId] = useState(null);
+  const [unlockedAchievementIds, setUnlockedAchievementIds] = useState(() => new Set());
+  const [recentUnlockToast, setRecentUnlockToast] = useState(null);
+  const toastTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  const showUnlockToast = useCallback((achievement) => {
+    if (!achievement) return;
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    setRecentUnlockToast({ id: `${achievement.id}-${Date.now()}`, title: achievement.title });
+    toastTimerRef.current = setTimeout(() => {
+      setRecentUnlockToast(null);
+    }, 2600);
+  }, []);
 
   const handleSceneReady = useCallback(() => {
     setSceneReady(true);
@@ -117,6 +152,31 @@ export function App() {
     setLevelThreeComplete(completed);
   }, []);
 
+  const handleUnlockAchievement = useCallback(
+    (achievementId) => {
+      if (unlockedAchievementIds.has(achievementId)) return;
+      setUnlockedAchievementIds((prev) => {
+        if (prev.has(achievementId)) return prev;
+        const next = new Set(prev);
+        next.add(achievementId);
+        return next;
+      });
+      const found = ACHIEVEMENTS.find((a) => a.id === achievementId);
+      showUnlockToast(found);
+    },
+    [showUnlockToast, unlockedAchievementIds]
+  );
+
+  const handleUnlockAllAchievements = useCallback(() => {
+    setUnlockedAchievementIds(new Set(ACHIEVEMENTS.map((a) => a.id)));
+    showUnlockToast({ id: 'all-badges', title: 'ALL LEVEL 04 BADGES UNLOCKED' });
+  }, [showUnlockToast]);
+
+  const handleLevelFourProgressChange = useCallback((progress, completed) => {
+    setLevelFourProgress(progress);
+    setLevelFourComplete(completed);
+  }, []);
+
   const selectedProject = useMemo(
     () => PROJECTS.find((p) => p.id === selectedProjectId) ?? PROJECTS[0],
     [selectedProjectId]
@@ -137,6 +197,8 @@ export function App() {
         levelTwoComplete={levelTwoComplete}
         levelThreeProgress={levelThreeProgress}
         levelThreeComplete={levelThreeComplete}
+        levelFourProgress={levelFourProgress}
+        levelFourComplete={levelFourComplete}
         credits={credits}
       />
       <ProjectDetailPanel
@@ -153,10 +215,12 @@ export function App() {
               scrollProgressRef={scrollProgressRef}
               levelTwoProgressRef={levelTwoProgressRef}
               levelThreeProgressRef={levelThreeProgressRef}
+              levelFourProgressRef={levelFourProgressRef}
               gameStarted={gameStarted}
               levelOneComplete={levelOneComplete}
               levelTwoComplete={levelTwoComplete}
               levelThreeComplete={levelThreeComplete}
+              levelFourComplete={levelFourComplete}
               activeSkillCategory={activeSkillCategory}
               hoveredSkillId={hoveredSkillId}
               selectedSkillId={selectedSkillId}
@@ -167,6 +231,10 @@ export function App() {
               inspectedProjectIds={inspectedProjectIds}
               onHoverProject={setHoveredProjectId}
               onSelectProject={handleSelectProject}
+              hoveredAchievementId={hoveredAchievementId}
+              unlockedAchievementIds={unlockedAchievementIds}
+              onHoverAchievement={setHoveredAchievementId}
+              onUnlockAchievement={handleUnlockAchievement}
               onReady={handleSceneReady}
             />
           </SceneCanvas>
@@ -199,6 +267,15 @@ export function App() {
           inspectedProjectIds={inspectedProjectIds}
           onSyncAllProjects={handleSyncAllProjects}
           onProgressChange={handleLevelThreeProgressChange}
+        />
+        <ExperienceSection
+          hoveredAchievementId={hoveredAchievementId}
+          onHoverAchievement={setHoveredAchievementId}
+          unlockedAchievementIds={unlockedAchievementIds}
+          onUnlockAchievement={handleUnlockAchievement}
+          onUnlockAllAchievements={handleUnlockAllAchievements}
+          recentUnlockToast={recentUnlockToast}
+          onProgressChange={handleLevelFourProgressChange}
         />
       </MainLayout>
     </MotionConfig>

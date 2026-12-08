@@ -4,6 +4,7 @@ export function useScrollProgress() {
   const scrollProgressRef = useRef(0);
   const levelTwoProgressRef = useRef(0);
   const levelThreeProgressRef = useRef(0);
+  const levelFourProgressRef = useRef(0);
   const [activeLevel, setActiveLevel] = useState('HERO');
 
   useEffect(() => {
@@ -16,10 +17,12 @@ export function useScrollProgress() {
       const levelOneEl = document.getElementById('level-01');
       const levelTwoEl = document.getElementById('level-02');
       const levelThreeEl = document.getElementById('level-03');
+      const levelFourEl = document.getElementById('level-04');
 
       const levelOneTop = levelOneEl ? levelOneEl.offsetTop : viewportHeight;
       const levelTwoTop = levelTwoEl ? levelTwoEl.offsetTop : viewportHeight * 2;
       const levelThreeTop = levelThreeEl ? levelThreeEl.offsetTop : viewportHeight * 3;
+      const levelFourTop = levelFourEl ? levelFourEl.offsetTop : viewportHeight * 4;
 
       const p1 = Math.min(1, Math.max(0, scrollY / Math.max(1, levelOneTop)));
 
@@ -35,13 +38,22 @@ export function useScrollProgress() {
         Math.max(0, (scrollY - levelTwoTop + viewportHeight * 0.25) / p3Range)
       );
 
+      const p4Range = Math.max(1, levelFourTop - levelThreeTop);
+      const p4 = Math.min(
+        1,
+        Math.max(0, (scrollY - levelThreeTop + viewportHeight * 0.25) / p4Range)
+      );
+
       scrollProgressRef.current = p1;
       levelTwoProgressRef.current = p2;
       levelThreeProgressRef.current = p3;
+      levelFourProgressRef.current = p4;
 
       setActiveLevel((prev) => {
         let next = 'HERO';
-        if (scrollY >= levelThreeTop - viewportHeight * 0.45) {
+        if (scrollY >= levelFourTop - viewportHeight * 0.45) {
+          next = 'LEVEL_04';
+        } else if (scrollY >= levelThreeTop - viewportHeight * 0.45) {
           next = 'LEVEL_03';
         } else if (scrollY >= levelTwoTop - viewportHeight * 0.45) {
           next = 'LEVEL_02';
@@ -68,5 +80,11 @@ export function useScrollProgress() {
     };
   }, []);
 
-  return { scrollProgressRef, levelTwoProgressRef, levelThreeProgressRef, activeLevel };
+  return {
+    scrollProgressRef,
+    levelTwoProgressRef,
+    levelThreeProgressRef,
+    levelFourProgressRef,
+    activeLevel,
+  };
 }

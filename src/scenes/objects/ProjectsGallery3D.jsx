@@ -279,6 +279,7 @@ function FloatingProjectCard3D({
 
 export function ProjectsGallery3D({
   levelThreeProgressRef,
+  levelFourProgressRef,
   hoveredProjectId = null,
   selectedProjectId = null,
   inspectedProjectIds,
@@ -300,7 +301,10 @@ export function ProjectsGallery3D({
   useFrame((state, delta) => {
     if (!rootRef.current) return;
     const progress = levelThreeProgressRef?.current ?? 0;
-    const reveal = THREE.MathUtils.clamp((progress - 0.12) / 0.58, 0, 1);
+    const levelFour = levelFourProgressRef?.current ?? 0;
+    const enterReveal = THREE.MathUtils.clamp((progress - 0.12) / 0.58, 0, 1);
+    const exitFade = 1 - THREE.MathUtils.clamp((levelFour - 0.08) / 0.45, 0, 1);
+    const reveal = enterReveal * exitFade;
 
     const targetScale = Math.max(0.001, reveal);
     const nextScale = THREE.MathUtils.damp(rootRef.current.scale.x, targetScale, 5.2, delta);

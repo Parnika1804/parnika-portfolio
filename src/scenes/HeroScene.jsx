@@ -7,6 +7,7 @@ import { FloatingArtifacts } from './objects/FloatingArtifacts';
 import { LevelOneArtifacts } from './objects/LevelOneArtifacts';
 import { SkillsUniverse3D } from './objects/SkillsUniverse3D';
 import { ProjectsGallery3D } from './objects/ProjectsGallery3D';
+import { AchievementsVault3D } from './objects/AchievementsVault3D';
 import { PixelParticles } from './objects/PixelParticles';
 
 export function HeroScene({
@@ -14,10 +15,12 @@ export function HeroScene({
   scrollProgressRef,
   levelTwoProgressRef,
   levelThreeProgressRef,
+  levelFourProgressRef,
   gameStarted = false,
   levelOneComplete = false,
   levelTwoComplete = false,
   levelThreeComplete = false,
+  levelFourComplete = false,
   activeSkillCategory = 'all',
   hoveredSkillId = null,
   selectedSkillId = null,
@@ -28,6 +31,10 @@ export function HeroScene({
   inspectedProjectIds,
   onHoverProject,
   onSelectProject,
+  hoveredAchievementId = null,
+  unlockedAchievementIds,
+  onHoverAchievement,
+  onUnlockAchievement,
   onReady,
 }) {
   const reducedMotion = useReducedMotion();
@@ -39,7 +46,8 @@ export function HeroScene({
     return () => cancelAnimationFrame(id);
   }, [onReady]);
 
-  const anyComplete = levelOneComplete || levelTwoComplete || levelThreeComplete;
+  const anyComplete =
+    levelOneComplete || levelTwoComplete || levelThreeComplete || levelFourComplete;
 
   return (
     <>
@@ -52,6 +60,7 @@ export function HeroScene({
         scrollProgressRef={scrollProgressRef}
         levelTwoProgressRef={levelTwoProgressRef}
         levelThreeProgressRef={levelThreeProgressRef}
+        levelFourProgressRef={levelFourProgressRef}
         gameStarted={gameStarted}
         reducedMotion={reducedMotion}
       />
@@ -83,6 +92,7 @@ export function HeroScene({
       />
       <ProjectsGallery3D
         levelThreeProgressRef={levelThreeProgressRef}
+        levelFourProgressRef={levelFourProgressRef}
         hoveredProjectId={hoveredProjectId}
         selectedProjectId={selectedProjectId}
         inspectedProjectIds={inspectedProjectIds}
@@ -90,6 +100,15 @@ export function HeroScene({
         reducedMotion={reducedMotion}
         onHoverProject={onHoverProject}
         onSelectProject={onSelectProject}
+      />
+      <AchievementsVault3D
+        levelFourProgressRef={levelFourProgressRef}
+        hoveredAchievementId={hoveredAchievementId}
+        unlockedAchievementIds={unlockedAchievementIds}
+        levelFourComplete={levelFourComplete}
+        reducedMotion={reducedMotion}
+        onHoverAchievement={onHoverAchievement}
+        onUnlockAchievement={onUnlockAchievement}
       />
       <PixelParticles
         gameStarted={gameStarted || anyComplete}
