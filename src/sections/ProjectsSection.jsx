@@ -307,12 +307,14 @@ export function ProjectsSection({
         <div className="pointer-events-auto">
           <LevelProgressBar
             levelLabel="LEVEL 03"
+            unitLabel="MISSIONS"
             syncedCount={syncedCount}
             totalCount={totalCount}
             progress={progress}
             isComplete={isComplete}
             onSyncAll={handleSyncAll}
-            nextLevelLabel="LEVEL 04 // LOCKED"
+            nextLevelLabel="NEXT: LEVEL 04"
+            nextLevelId="level-04"
           />
         </div>
       </div>

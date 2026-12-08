@@ -509,12 +509,14 @@ export function SkillsSection({
         <div className="pointer-events-auto">
           <LevelProgressBar
             levelLabel="LEVEL 02"
+            unitLabel="SKILLS"
             syncedCount={syncedCount}
             totalCount={totalCount}
             progress={progress}
             isComplete={isComplete}
             onSyncAll={handleSyncAll}
-            nextLevelLabel="LEVEL 03 // LOCKED"
+            nextLevelLabel="NEXT: LEVEL 03"
+            nextLevelId="level-03"
           />
         </div>
       </div>

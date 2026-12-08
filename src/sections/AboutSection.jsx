@@ -409,12 +409,14 @@ export function AboutSection({ onLevelCompleteChange }) {
         {/* Gaming-Style LEVEL 01 Completion Indicator */}
         <LevelProgressBar
           levelLabel="LEVEL 01"
+          unitLabel="PROFILE LOGS"
           syncedCount={syncedCount}
           totalCount={totalCount}
           progress={progress}
           isComplete={isComplete}
           onSyncAll={handleSyncAll}
-          nextLevelLabel="LEVEL 02 // LOCKED"
+          nextLevelLabel="NEXT: LEVEL 02"
+          nextLevelId="level-02"
         />
       </div>
     </section>

@@ -298,17 +298,16 @@ export function AchievementsVault3D({
     const reveal = enterReveal * exitFade;
 
     const targetScale = Math.max(0.001, reveal);
-    const nextScale = THREE.MathUtils.damp(rootRef.current.scale.x, targetScale, 5.2, delta);
+    const nextScale = reducedMotion
+      ? targetScale
+      : THREE.MathUtils.damp(rootRef.current.scale.x, targetScale, 5.2, delta);
     rootRef.current.scale.setScalar(nextScale);
     rootRef.current.visible = nextScale > 0.02;
 
     const targetY = THREE.MathUtils.lerp(-2.5, 0.22, reveal);
-    rootRef.current.position.y = THREE.MathUtils.damp(
-      rootRef.current.position.y,
-      targetY,
-      4.5,
-      delta
-    );
+    rootRef.current.position.y = reducedMotion
+      ? targetY
+      : THREE.MathUtils.damp(rootRef.current.position.y, targetY, 4.5, delta);
 
     if (pulseRef.current && !reducedMotion) {
       const t = (state.clock.elapsedTime * (levelFourComplete ? 0.7 : 0.36)) % 1;

@@ -155,22 +155,16 @@ export function LevelOneArtifacts({
     const reveal = enterReveal * exitFade;
 
     const targetScale = Math.max(0.001, reveal);
-    const currentScale = THREE.MathUtils.damp(
-      groupRef.current.scale.x,
-      targetScale,
-      5,
-      delta
-    );
+    const currentScale = reducedMotion
+      ? targetScale
+      : THREE.MathUtils.damp(groupRef.current.scale.x, targetScale, 5, delta);
     groupRef.current.scale.setScalar(currentScale);
     groupRef.current.visible = currentScale > 0.02;
 
     const targetY = THREE.MathUtils.lerp(-2.2, 0, reveal);
-    groupRef.current.position.y = THREE.MathUtils.damp(
-      groupRef.current.position.y,
-      targetY,
-      4.5,
-      delta
-    );
+    groupRef.current.position.y = reducedMotion
+      ? targetY
+      : THREE.MathUtils.damp(groupRef.current.position.y, targetY, 4.5, delta);
   });
 
   return (

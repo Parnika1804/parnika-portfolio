@@ -6,6 +6,7 @@ export function RetroAvatar({
   pointerRef,
   scrollProgressRef,
   levelTwoProgressRef,
+  levelThreeProgressRef,
   gameStarted = false,
   levelOneComplete = false,
   reducedMotion = false,
@@ -38,6 +39,7 @@ export function RetroAvatar({
     const py = pointerRef?.current?.y ?? 0;
     const scroll = scrollProgressRef?.current ?? 0;
     const levelTwo = levelTwoProgressRef?.current ?? 0;
+    const levelThree = levelThreeProgressRef?.current ?? 0;
 
     if (rootRef.current) {
       const energized = gameStarted || levelOneComplete;
@@ -52,9 +54,16 @@ export function RetroAvatar({
       const targetY = THREE.MathUtils.lerp(l1Y, 0.35, levelTwo) + hoverY + boostY;
       const targetZ = THREE.MathUtils.lerp(l1Z, -4.4, levelTwo);
 
-      const targetScale = baseScale * THREE.MathUtils.lerp(1, 0.52, levelTwo);
-      const nextScale = THREE.MathUtils.damp(rootRef.current.scale.x, targetScale, 4.5, delta);
+      const exitFade = 1 - THREE.MathUtils.clamp((levelThree - 0.08) / 0.45, 0, 1);
+      const targetScale = Math.max(
+        0.001,
+        baseScale * THREE.MathUtils.lerp(1, 0.52, levelTwo) * exitFade
+      );
+      const nextScale = reducedMotion
+        ? targetScale
+        : THREE.MathUtils.damp(rootRef.current.scale.x, targetScale, 4.5, delta);
       rootRef.current.scale.setScalar(nextScale);
+      rootRef.current.visible = nextScale > 0.02;
 
       rootRef.current.position.x = THREE.MathUtils.damp(
         rootRef.current.position.x,

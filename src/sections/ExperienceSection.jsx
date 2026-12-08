@@ -564,12 +564,14 @@ export function ExperienceSection({
         <div className="pointer-events-auto">
           <LevelProgressBar
             levelLabel="LEVEL 04"
+            unitLabel="MILESTONES"
             syncedCount={syncedTrackable}
             totalCount={totalTrackable}
             progress={progress}
             isComplete={isComplete}
             onSyncAll={handleSyncAll}
-            nextLevelLabel="FINAL LEVEL // LOCKED"
+            nextLevelLabel="NEXT: FINAL LEVEL"
+            nextLevelId="final-level"
           />
         </div>
       </div>

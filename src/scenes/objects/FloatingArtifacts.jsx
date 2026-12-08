@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Float } from '@react-three/drei';
+import * as THREE from 'three';
 
 function RetroGamepad({ position, scale = 1, reducedMotion }) {
   const groupRef = useRef(null);
@@ -181,12 +182,29 @@ function PixelGem({ position, color, scale = 1, reducedMotion }) {
   );
 }
 
-export function FloatingArtifacts({ gameStarted = false, reducedMotion = false }) {
+export function FloatingArtifacts({
+  scrollProgressRef,
+  gameStarted = false,
+  reducedMotion = false,
+}) {
+  const rootRef = useRef(null);
   const { viewport } = useThree();
   const isCompact = viewport.width < 7.2;
 
+  useFrame((_, delta) => {
+    if (!rootRef.current) return;
+    const scroll = scrollProgressRef?.current ?? 0;
+    const fadeOut = 1 - THREE.MathUtils.clamp((scroll - 0.14) / 0.52, 0, 1);
+    const targetScale = Math.max(0.001, fadeOut);
+    const nextScale = reducedMotion
+      ? targetScale
+      : THREE.MathUtils.damp(rootRef.current.scale.x, targetScale, 5.2, delta);
+    rootRef.current.scale.setScalar(nextScale);
+    rootRef.current.visible = nextScale > 0.02;
+  });
+
   return (
-    <group>
+    <group ref={rootRef}>
       <RetroGamepad
         position={isCompact ? [-1.65, 2.05, -1.6] : [-3.35, 1.55, -1.35]}
         scale={isCompact ? 0.56 : 0.78}

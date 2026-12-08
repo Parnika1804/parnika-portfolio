@@ -68,12 +68,17 @@ export function HeroSection({
     return () => ctx.revert();
   }, [isReady, reducedMotion]);
 
-  // Allow pressing Enter to trigger START GAME like a real arcade screen
+  // Allow pressing Enter to trigger START GAME only while at Hero and not typing or in a dialog
   useEffect(() => {
     const handleKeyDown = (event) => {
-      if (event.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON') {
-        onStartGame?.();
+      if (event.key !== 'Enter') return;
+      if (window.scrollY > window.innerHeight * 0.6) return;
+      if (document.querySelector('[role="dialog"]')) return;
+      const tag = document.activeElement?.tagName;
+      if (tag === 'BUTTON' || tag === 'A' || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+        return;
       }
+      onStartGame?.();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
@@ -81,9 +86,10 @@ export function HeroSection({
 
   return (
     <section
+      id="hero"
       ref={containerRef}
       aria-label="Hero"
-      className="pointer-events-none relative flex min-h-[100dvh] w-full items-end justify-center px-5 pt-24 pb-20 sm:px-8 md:items-center md:justify-start md:pt-20 md:pb-16 lg:px-16 xl:px-24"
+      className="pointer-events-none relative flex min-h-[100dvh] w-full items-end justify-center px-4 pt-24 pb-24 sm:px-8 md:items-center md:justify-start md:pt-20 md:pb-20 lg:px-16 xl:px-24"
     >
       <motion.div
         style={reducedMotion ? undefined : { x: parallaxX, y: parallaxY }}
@@ -100,7 +106,7 @@ export function HeroSection({
         </div>
 
         {/* Large Animated Pixel-Style Title: PARNIKA */}
-        <h1 className="hero-pixel-title mb-5 select-none text-[clamp(2.25rem,7.2vw,4.75rem)] leading-[1.12] tracking-[0.06em]">
+        <h1 className="hero-pixel-title mb-5 select-none text-[clamp(1.85rem,7.2vw,4.75rem)] leading-[1.12] tracking-[0.06em]">
           {TITLE_LETTERS.map((char, index) => (
             <span
               key={`${char}-${index}`}
@@ -187,8 +193,8 @@ export function HeroSection({
                 <p className="font-display text-[10px] text-electric-green">
                   WORLD INITIALIZED
                 </p>
-                <p className="font-ui text-[10px] text-white/75">
-                  STAGE 01 LOCKED • MORE LEVELS NEXT
+                <p className="font-ui text-[10px] text-white/80">
+                  ALL LEVELS UNLOCKED • SCROLL TO EXPLORE
                 </p>
               </div>
               <button

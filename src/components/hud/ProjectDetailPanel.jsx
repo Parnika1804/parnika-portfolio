@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Check,
@@ -37,18 +37,43 @@ const ACCENT_MAP = {
 
 export function ProjectDetailPanel({ project, isOpen, onClose, onSelectProject }) {
   const reducedMotion = useReducedMotion();
-
-  useEffect(() => {
-    if (!isOpen) return undefined;
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') onClose?.();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  const closeBtnRef = useRef(null);
+  const previousFocusRef = useRef(null);
 
   const currentIdx = project ? PROJECTS.findIndex((p) => p.id === project.id) : 0;
   const accent = ACCENT_MAP[project?.accent] ?? ACCENT_MAP.purple;
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    previousFocusRef.current = document.activeElement;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const focusTimer = setTimeout(() => {
+      closeBtnRef.current?.focus();
+    }, 30);
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        onClose?.();
+      } else if (event.key === 'ArrowLeft') {
+        const prevIdx = (currentIdx - 1 + PROJECTS.length) % PROJECTS.length;
+        onSelectProject?.(PROJECTS[prevIdx].id, true);
+      } else if (event.key === 'ArrowRight') {
+        const nextIdx = (currentIdx + 1) % PROJECTS.length;
+        onSelectProject?.(PROJECTS[nextIdx].id, true);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      clearTimeout(focusTimer);
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = prevOverflow;
+      previousFocusRef.current?.focus?.();
+    };
+  }, [currentIdx, isOpen, onClose, onSelectProject]);
 
   const handleStep = (direction) => {
     const nextIdx = (currentIdx + direction + PROJECTS.length) % PROJECTS.length;
@@ -104,9 +129,10 @@ export function ProjectDetailPanel({ project, isOpen, onClose, onSelectProject }
               </div>
 
               <button
+                ref={closeBtnRef}
                 type="button"
                 onClick={onClose}
-                className="inline-flex cursor-pointer items-center justify-center border border-neon-purple/70 bg-void/85 p-2 text-white/80 transition-colors hover:border-neon-pink hover:text-neon-pink"
+                className="inline-flex cursor-pointer items-center justify-center border border-neon-purple/70 bg-void/85 p-2 text-white/85 transition-colors hover:border-neon-pink hover:text-neon-pink"
                 aria-label="Close project briefing"
               >
                 <X size={16} />
@@ -117,18 +143,18 @@ export function ProjectDetailPanel({ project, isOpen, onClose, onSelectProject }
             <div className="flex flex-col gap-5 overflow-y-auto px-5 py-5 sm:px-6">
               {/* Description */}
               <div>
-                <h4 className="mb-2 flex items-center gap-2 font-ui text-[11px] tracking-widest text-white/60 uppercase">
+                <h4 className="mb-2 flex items-center gap-2 font-ui text-[11px] tracking-widest text-white/75 uppercase">
                   <Layers size={12} className="text-neon-pink" />
                   MISSION OVERVIEW
                 </h4>
-                <p className="font-body text-xs leading-relaxed text-white/85 sm:text-sm">
+                <p className="font-body text-xs leading-relaxed text-white/90 sm:text-sm">
                   {project.description}
                 </p>
               </div>
 
               {/* Tech Stack */}
               <div>
-                <h4 className="mb-2.5 flex items-center gap-2 font-ui text-[11px] tracking-widest text-white/60 uppercase">
+                <h4 className="mb-2.5 flex items-center gap-2 font-ui text-[11px] tracking-widest text-white/75 uppercase">
                   <Code2 size={12} className="text-electric-green" />
                   TECH STACK
                 </h4>
@@ -146,14 +172,14 @@ export function ProjectDetailPanel({ project, isOpen, onClose, onSelectProject }
 
               {/* Key Features */}
               <div>
-                <h4 className="mb-2.5 font-ui text-[11px] tracking-widest text-white/60 uppercase">
+                <h4 className="mb-2.5 font-ui text-[11px] tracking-widest text-white/75 uppercase">
                   KEY FEATURES
                 </h4>
                 <ul className="flex flex-col gap-2">
                   {project.features.map((feature) => (
                     <li
                       key={feature}
-                      className="flex items-start gap-2.5 border border-white/10 bg-void/65 px-3 py-2 font-body text-xs leading-relaxed text-white/80"
+                      className="flex items-start gap-2.5 border border-white/10 bg-void/65 px-3 py-2 font-body text-xs leading-relaxed text-white/85"
                     >
                       <span className={`mt-1.5 h-2 w-2 shrink-0 ${accent.bullet}`} />
                       <span>{feature}</span>
@@ -176,7 +202,7 @@ export function ProjectDetailPanel({ project, isOpen, onClose, onSelectProject }
                     <ExternalLink size={12} />
                   </a>
                 ) : (
-                  <span className="inline-flex items-center gap-2 border border-white/15 bg-void/80 px-3.5 py-2 font-ui text-[11px] text-white/50">
+                  <span className="inline-flex items-center gap-2 border border-white/20 bg-void/80 px-3.5 py-2 font-ui text-[11px] text-white/70">
                     <Lock size={12} className="text-neon-purple" />
                     <span>GITHUB: LINK AVAILABLE ON REQUEST</span>
                   </span>
@@ -193,8 +219,8 @@ export function ProjectDetailPanel({ project, isOpen, onClose, onSelectProject }
                     <span>LIVE DEMO</span>
                   </a>
                 ) : (
-                  <span className="inline-flex items-center gap-2 border border-white/15 bg-void/80 px-3.5 py-2 font-ui text-[11px] text-white/50">
-                    <Lock size={12} className="text-neon-pink/75" />
+                  <span className="inline-flex items-center gap-2 border border-white/20 bg-void/80 px-3.5 py-2 font-ui text-[11px] text-white/70">
+                    <Lock size={12} className="text-neon-pink" />
                     <span>LIVE DEMO: COMING SOON</span>
                   </span>
                 )}
@@ -206,22 +232,22 @@ export function ProjectDetailPanel({ project, isOpen, onClose, onSelectProject }
               <button
                 type="button"
                 onClick={() => handleStep(-1)}
-                className="inline-flex cursor-pointer items-center gap-1.5 border border-neon-purple/60 bg-void/80 px-3 py-1.5 font-ui text-[11px] text-white/80 transition-colors hover:border-electric-green hover:text-electric-green"
+                className="inline-flex cursor-pointer items-center gap-1.5 border border-neon-purple/60 bg-void/80 px-3 py-1.5 font-ui text-[11px] text-white/85 transition-colors hover:border-electric-green hover:text-electric-green"
               >
                 <ChevronLeft size={14} />
-                <span>PREV MISSION</span>
+                <span>PREV</span>
               </button>
 
-              <span className="font-ui text-[11px] text-white/60">
+              <span className="font-ui text-[11px] text-white/75">
                 {String(currentIdx + 1).padStart(2, '0')} / {String(PROJECTS.length).padStart(2, '0')}
               </span>
 
               <button
                 type="button"
                 onClick={() => handleStep(1)}
-                className="inline-flex cursor-pointer items-center gap-1.5 border border-neon-purple/60 bg-void/80 px-3 py-1.5 font-ui text-[11px] text-white/80 transition-colors hover:border-neon-pink hover:text-neon-pink"
+                className="inline-flex cursor-pointer items-center gap-1.5 border border-neon-purple/60 bg-void/80 px-3 py-1.5 font-ui text-[11px] text-white/85 transition-colors hover:border-neon-pink hover:text-neon-pink"
               >
-                <span>NEXT MISSION</span>
+                <span>NEXT</span>
                 <ChevronRight size={14} />
               </button>
             </div>

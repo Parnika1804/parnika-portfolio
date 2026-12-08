@@ -22,6 +22,7 @@
   position: relative;
   min-height: 100dvh;
   isolation: isolate;
+  overflow-x: clip;
 }
 
 /* Dedicated full-viewport WebGL background layer */
@@ -34,16 +35,12 @@
   pointer-events: auto;
 }
 
-/* Foreground UI layer above the 3D scene */
+/* Foreground UI layer above the 3D scene (sections control pointer-events cleanly) */
 .app-shell {
   position: relative;
   z-index: var(--z-content);
   min-height: 100dvh;
   pointer-events: none;
-}
-
-.app-shell > * {
-  pointer-events: auto;
 }
 
 /* Retro pixel typography helpers */

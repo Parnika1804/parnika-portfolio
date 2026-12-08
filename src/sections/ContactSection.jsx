@@ -192,7 +192,7 @@ export function ContactSection({
       id="final-level"
       ref={sectionRef}
       aria-labelledby="final-level-heading"
-      className="pointer-events-none relative flex min-h-[100dvh] w-full flex-col justify-center px-5 pt-24 pb-20 sm:px-8 lg:px-16 xl:px-24"
+      className="pointer-events-none relative flex min-h-[100dvh] w-full flex-col justify-center px-5 pt-24 pb-28 sm:px-8 lg:px-16 xl:px-24"
     >
       {/* Atmospheric legibility gradient keeping the 3D Contact Portal sharp */}
       <div
@@ -470,6 +470,7 @@ export function ContactSection({
         <div className="pointer-events-auto">
           <LevelProgressBar
             levelLabel="FINAL LEVEL"
+            unitLabel="CHANNELS"
             syncedCount={syncedCount}
             totalCount={totalChannels}
             progress={progress}
@@ -480,7 +481,7 @@ export function ContactSection({
         </div>
 
         {/* Minimal Arcade Footer */}
-        <footer className="pointer-events-auto flex flex-col items-center justify-between gap-2 border-t border-white/10 pt-5 text-center font-ui text-[10px] text-white/55 sm:flex-row sm:text-left">
+        <footer className="pointer-events-auto flex flex-col items-center justify-between gap-2 border-t border-white/15 pt-5 text-center font-ui text-[10px] text-white/75 sm:flex-row sm:text-left">
           <span>PARNIKA NAGPAL // RETRO 3D DEVELOPER PORTFOLIO</span>
           <span>REACT • THREE.JS • R3F • GSAP • FRAMER MOTION</span>
         </footer>

@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useThree } from '@react-three/fiber';
 import { useReducedMotion } from '@hooks/useReducedMotion';
 import { ArcadeEnvironment } from './environments/ArcadeEnvironment';
 import { CameraRig } from './CameraRig';
@@ -10,6 +11,32 @@ import { ProjectsGallery3D } from './objects/ProjectsGallery3D';
 import { AchievementsVault3D } from './objects/AchievementsVault3D';
 import { ContactPortal3D } from './objects/ContactPortal3D';
 import { PixelParticles } from './objects/PixelParticles';
+
+function ReducedMotionInvalidator({ enabled }) {
+  const invalidate = useThree((s) => s.invalidate);
+
+  useEffect(() => {
+    if (!enabled) return undefined;
+
+    let rafId = 0;
+    const trigger = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => invalidate());
+    };
+
+    invalidate();
+    window.addEventListener('scroll', trigger, { passive: true });
+    window.addEventListener('resize', trigger, { passive: true });
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', trigger);
+      window.removeEventListener('resize', trigger);
+    };
+  }, [enabled, invalidate]);
+
+  return null;
+}
 
 export function HeroScene({
   pointerRef,
@@ -62,6 +89,7 @@ export function HeroScene({
 
   return (
     <>
+      <ReducedMotionInvalidator enabled={reducedMotion} />
       <ArcadeEnvironment
         gameStarted={gameStarted || anyComplete}
         reducedMotion={reducedMotion}
@@ -80,11 +108,16 @@ export function HeroScene({
         pointerRef={pointerRef}
         scrollProgressRef={scrollProgressRef}
         levelTwoProgressRef={levelTwoProgressRef}
+        levelThreeProgressRef={levelThreeProgressRef}
         gameStarted={gameStarted}
         levelOneComplete={levelOneComplete}
         reducedMotion={reducedMotion}
       />
-      <FloatingArtifacts gameStarted={gameStarted} reducedMotion={reducedMotion} />
+      <FloatingArtifacts
+        scrollProgressRef={scrollProgressRef}
+        gameStarted={gameStarted}
+        reducedMotion={reducedMotion}
+      />
       <LevelOneArtifacts
         scrollProgressRef={scrollProgressRef}
         levelTwoProgressRef={levelTwoProgressRef}

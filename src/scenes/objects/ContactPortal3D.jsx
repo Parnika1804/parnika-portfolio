@@ -71,17 +71,16 @@ export function ContactPortal3D({
     const energized = portalHovered || Boolean(hoveredSocialId) || finalLevelComplete;
     const baseScale = (isCompact ? 0.72 : 1) * (energized ? 1.07 : 1);
     const targetScale = Math.max(0.001, reveal * baseScale);
-    const nextScale = THREE.MathUtils.damp(rootRef.current.scale.x, targetScale, 5.2, delta);
+    const nextScale = reducedMotion
+      ? targetScale
+      : THREE.MathUtils.damp(rootRef.current.scale.x, targetScale, 5.2, delta);
     rootRef.current.scale.setScalar(nextScale);
     rootRef.current.visible = nextScale > 0.02;
 
     const targetY = THREE.MathUtils.lerp(-2.5, isCompact ? 0.55 : 0.35, reveal);
-    rootRef.current.position.y = THREE.MathUtils.damp(
-      rootRef.current.position.y,
-      targetY,
-      4.5,
-      delta
-    );
+    rootRef.current.position.y = reducedMotion
+      ? targetY
+      : THREE.MathUtils.damp(rootRef.current.position.y, targetY, 4.5, delta);
 
     if (reducedMotion) return;
 

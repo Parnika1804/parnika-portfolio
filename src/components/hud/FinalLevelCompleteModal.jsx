@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, Mail, RotateCcw, Sparkles, Trophy, X } from 'lucide-react';
 import { CONTACT_CONFIG } from '@constants/contact';
@@ -12,14 +12,31 @@ export function FinalLevelCompleteModal({
   credits = 1,
 }) {
   const reducedMotion = useReducedMotion();
+  const closeBtnRef = useRef(null);
+  const previousFocusRef = useRef(null);
 
   useEffect(() => {
     if (!isOpen) return undefined;
+
+    previousFocusRef.current = document.activeElement;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const focusTimer = setTimeout(() => {
+      closeBtnRef.current?.focus();
+    }, 30);
+
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') onClose?.();
     };
+
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      clearTimeout(focusTimer);
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = prevOverflow;
+      previousFocusRef.current?.focus?.();
+    };
   }, [isOpen, onClose]);
 
   const clearedCount = levelsSummary.filter((lvl) => lvl.cleared).length;
@@ -71,9 +88,10 @@ export function FinalLevelCompleteModal({
               </div>
 
               <button
+                ref={closeBtnRef}
                 type="button"
                 onClick={onClose}
-                className="inline-flex cursor-pointer items-center justify-center border border-neon-purple/70 bg-void/85 p-2 text-white/80 transition-colors hover:border-neon-pink hover:text-neon-pink"
+                className="inline-flex cursor-pointer items-center justify-center border border-neon-purple/70 bg-void/85 p-2 text-white/85 transition-colors hover:border-neon-pink hover:text-neon-pink"
                 aria-label="Close victory screen"
               >
                 <X size={16} />
@@ -82,7 +100,7 @@ export function FinalLevelCompleteModal({
 
             {/* Scoreboard Content */}
             <div className="flex flex-col gap-5 overflow-y-auto px-5 py-5 sm:px-6">
-              <p className="font-body text-xs leading-relaxed text-white/85 sm:text-sm">
+              <p className="font-body text-xs leading-relaxed text-white/90 sm:text-sm">
                 Thanks for exploring <strong className="text-neon-pink">Parnika Nagpal&apos;s</strong>{' '}
                 3D retro-arcade portfolio! Every portal channel is live—reach out anytime to
                 collaborate on AI/ML systems, full-stack builds, or upcoming opportunities.
@@ -91,13 +109,13 @@ export function FinalLevelCompleteModal({
               {/* Run Summary Stats */}
               <div className="grid grid-cols-2 gap-3">
                 <div className="border border-electric-green/45 bg-void/80 px-3.5 py-2.5">
-                  <p className="font-ui text-[10px] text-white/60">STAGES CLEARED</p>
+                  <p className="font-ui text-[10px] text-white/75">STAGES CLEARED</p>
                   <p className="mt-1 font-display text-sm text-electric-green">
                     {clearedCount} / {levelsSummary.length}
                   </p>
                 </div>
                 <div className="border border-neon-pink/45 bg-void/80 px-3.5 py-2.5">
-                  <p className="font-ui text-[10px] text-white/60">ARCADE CREDITS</p>
+                  <p className="font-ui text-[10px] text-white/75">ARCADE CREDITS</p>
                   <p className="mt-1 font-display text-sm text-neon-pink">
                     {String(credits).padStart(2, '0')}
                   </p>
@@ -111,12 +129,12 @@ export function FinalLevelCompleteModal({
                     key={lvl.code}
                     className="flex items-center justify-between gap-2 border border-white/10 bg-void/75 px-3.5 py-2"
                   >
-                    <span className="font-ui text-[11px] text-white/85">
+                    <span className="font-ui text-[11px] text-white/90">
                       <strong className="text-neon-purple">{lvl.code}</strong> — {lvl.label}
                     </span>
                     <span
                       className={`inline-flex items-center gap-1 font-ui text-[10px] ${
-                        lvl.cleared ? 'text-electric-green' : 'text-white/55'
+                        lvl.cleared ? 'text-electric-green' : 'text-white/70'
                       }`}
                     >
                       <CheckCircle2 size={12} />

@@ -1,22 +1,34 @@
 import { motion } from 'framer-motion';
-import { CheckCircle2, Lock, Sparkles, Trophy } from 'lucide-react';
+import { ArrowDown, CheckCircle2, Sparkles, Trophy } from 'lucide-react';
+import { useReducedMotion } from '@hooks/useReducedMotion';
 
 const TOTAL_SEGMENTS = 12;
 
 export function LevelProgressBar({
   levelLabel = 'LEVEL 01',
+  unitLabel = 'LOGS',
   syncedCount = 0,
   totalCount = 4,
   progress = 0,
   isComplete = false,
   onSyncAll,
-  nextLevelLabel = 'LEVEL 02 // LOCKED',
+  nextLevelLabel = 'NEXT STAGE',
+  nextLevelId = null,
 }) {
+  const reducedMotion = useReducedMotion();
   const filledSegments = Math.round((progress / 100) * TOTAL_SEGMENTS);
+
+  const handleJumpNext = () => {
+    if (!nextLevelId) return;
+    const target = document.getElementById(nextLevelId);
+    target?.scrollIntoView({
+      behavior: reducedMotion ? 'auto' : 'smooth',
+      block: 'start',
+    });
+  };
 
   return (
     <div
-      data-about-anim
       className={`arcade-panel relative overflow-hidden p-4 transition-all duration-300 sm:p-5 ${
         isComplete
           ? 'border-electric-green/90 shadow-[0_0_28px_rgba(57,255,20,0.3)]'
@@ -52,8 +64,8 @@ export function LevelProgressBar({
                 </motion.span>
               )}
             </div>
-            <p className="mt-1 font-ui text-[11px] text-white/70">
-              {syncedCount}/{totalCount} PROFILE LOGS SYNCED •{' '}
+            <p className="mt-1 font-ui text-[11px] text-white/80">
+              {syncedCount}/{totalCount} {unitLabel} SYNCED •{' '}
               <span className={isComplete ? 'text-electric-green' : 'text-neon-pink'}>
                 {progress}% XP
               </span>
@@ -91,7 +103,7 @@ export function LevelProgressBar({
           </div>
         </div>
 
-        {/* Right: Sync All / Next Level Locked Teaser */}
+        {/* Right: Sync All / Next Level Warp Button */}
         <div className="flex flex-wrap items-center gap-2.5">
           {!isComplete && onSyncAll && (
             <button
@@ -100,14 +112,25 @@ export function LevelProgressBar({
               className="inline-flex cursor-pointer items-center gap-1.5 border-2 border-electric-green/80 bg-electric-green/10 px-3 py-2 font-ui text-[11px] text-electric-green transition-all hover:bg-electric-green hover:text-void hover:shadow-[0_0_18px_rgba(57,255,20,0.55)]"
             >
               <CheckCircle2 size={13} />
-              <span>SYNC ALL LOGS</span>
+              <span>SYNC ALL</span>
             </button>
           )}
 
-          <div className="inline-flex items-center gap-1.5 border border-white/15 bg-void/80 px-3 py-2 font-ui text-[10px] text-white/55">
-            <Lock size={12} className="text-neon-purple" />
-            <span>{nextLevelLabel}</span>
-          </div>
+          {nextLevelId ? (
+            <button
+              type="button"
+              onClick={handleJumpNext}
+              className="inline-flex cursor-pointer items-center gap-1.5 border border-neon-pink/75 bg-neon-pink/12 px-3 py-2 font-ui text-[10px] text-neon-pink transition-all hover:bg-neon-pink hover:text-white hover:shadow-[0_0_16px_rgba(255,42,133,0.45)]"
+            >
+              <span>{nextLevelLabel}</span>
+              <ArrowDown size={12} />
+            </button>
+          ) : (
+            <div className="inline-flex items-center gap-1.5 border border-electric-green/50 bg-electric-green/10 px-3 py-2 font-ui text-[10px] text-electric-green">
+              <Trophy size={12} />
+              <span>{nextLevelLabel}</span>
+            </div>
+          )}
         </div>
       </div>
     </div>
