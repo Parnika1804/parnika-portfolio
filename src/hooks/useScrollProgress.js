@@ -5,6 +5,7 @@ export function useScrollProgress() {
   const levelTwoProgressRef = useRef(0);
   const levelThreeProgressRef = useRef(0);
   const levelFourProgressRef = useRef(0);
+  const finalLevelProgressRef = useRef(0);
   const [activeLevel, setActiveLevel] = useState('HERO');
 
   useEffect(() => {
@@ -18,11 +19,13 @@ export function useScrollProgress() {
       const levelTwoEl = document.getElementById('level-02');
       const levelThreeEl = document.getElementById('level-03');
       const levelFourEl = document.getElementById('level-04');
+      const finalLevelEl = document.getElementById('final-level');
 
       const levelOneTop = levelOneEl ? levelOneEl.offsetTop : viewportHeight;
       const levelTwoTop = levelTwoEl ? levelTwoEl.offsetTop : viewportHeight * 2;
       const levelThreeTop = levelThreeEl ? levelThreeEl.offsetTop : viewportHeight * 3;
       const levelFourTop = levelFourEl ? levelFourEl.offsetTop : viewportHeight * 4;
+      const finalLevelTop = finalLevelEl ? finalLevelEl.offsetTop : viewportHeight * 5;
 
       const p1 = Math.min(1, Math.max(0, scrollY / Math.max(1, levelOneTop)));
 
@@ -44,14 +47,23 @@ export function useScrollProgress() {
         Math.max(0, (scrollY - levelThreeTop + viewportHeight * 0.25) / p4Range)
       );
 
+      const p5Range = Math.max(1, finalLevelTop - levelFourTop);
+      const p5 = Math.min(
+        1,
+        Math.max(0, (scrollY - levelFourTop + viewportHeight * 0.25) / p5Range)
+      );
+
       scrollProgressRef.current = p1;
       levelTwoProgressRef.current = p2;
       levelThreeProgressRef.current = p3;
       levelFourProgressRef.current = p4;
+      finalLevelProgressRef.current = p5;
 
       setActiveLevel((prev) => {
         let next = 'HERO';
-        if (scrollY >= levelFourTop - viewportHeight * 0.45) {
+        if (scrollY >= finalLevelTop - viewportHeight * 0.45) {
+          next = 'FINAL_LEVEL';
+        } else if (scrollY >= levelFourTop - viewportHeight * 0.45) {
           next = 'LEVEL_04';
         } else if (scrollY >= levelThreeTop - viewportHeight * 0.45) {
           next = 'LEVEL_03';
@@ -85,6 +97,7 @@ export function useScrollProgress() {
     levelTwoProgressRef,
     levelThreeProgressRef,
     levelFourProgressRef,
+    finalLevelProgressRef,
     activeLevel,
   };
 }

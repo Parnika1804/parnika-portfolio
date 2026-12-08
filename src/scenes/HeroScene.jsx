@@ -8,6 +8,7 @@ import { LevelOneArtifacts } from './objects/LevelOneArtifacts';
 import { SkillsUniverse3D } from './objects/SkillsUniverse3D';
 import { ProjectsGallery3D } from './objects/ProjectsGallery3D';
 import { AchievementsVault3D } from './objects/AchievementsVault3D';
+import { ContactPortal3D } from './objects/ContactPortal3D';
 import { PixelParticles } from './objects/PixelParticles';
 
 export function HeroScene({
@@ -16,11 +17,13 @@ export function HeroScene({
   levelTwoProgressRef,
   levelThreeProgressRef,
   levelFourProgressRef,
+  finalLevelProgressRef,
   gameStarted = false,
   levelOneComplete = false,
   levelTwoComplete = false,
   levelThreeComplete = false,
   levelFourComplete = false,
+  finalLevelComplete = false,
   activeSkillCategory = 'all',
   hoveredSkillId = null,
   selectedSkillId = null,
@@ -35,6 +38,10 @@ export function HeroScene({
   unlockedAchievementIds,
   onHoverAchievement,
   onUnlockAchievement,
+  hoveredSocialId = null,
+  portalHovered = false,
+  onPortalHover,
+  onPortalActivate,
   onReady,
 }) {
   const reducedMotion = useReducedMotion();
@@ -47,7 +54,11 @@ export function HeroScene({
   }, [onReady]);
 
   const anyComplete =
-    levelOneComplete || levelTwoComplete || levelThreeComplete || levelFourComplete;
+    levelOneComplete ||
+    levelTwoComplete ||
+    levelThreeComplete ||
+    levelFourComplete ||
+    finalLevelComplete;
 
   return (
     <>
@@ -61,6 +72,7 @@ export function HeroScene({
         levelTwoProgressRef={levelTwoProgressRef}
         levelThreeProgressRef={levelThreeProgressRef}
         levelFourProgressRef={levelFourProgressRef}
+        finalLevelProgressRef={finalLevelProgressRef}
         gameStarted={gameStarted}
         reducedMotion={reducedMotion}
       />
@@ -103,12 +115,22 @@ export function HeroScene({
       />
       <AchievementsVault3D
         levelFourProgressRef={levelFourProgressRef}
+        finalLevelProgressRef={finalLevelProgressRef}
         hoveredAchievementId={hoveredAchievementId}
         unlockedAchievementIds={unlockedAchievementIds}
         levelFourComplete={levelFourComplete}
         reducedMotion={reducedMotion}
         onHoverAchievement={onHoverAchievement}
         onUnlockAchievement={onUnlockAchievement}
+      />
+      <ContactPortal3D
+        finalLevelProgressRef={finalLevelProgressRef}
+        hoveredSocialId={hoveredSocialId}
+        portalHovered={portalHovered}
+        finalLevelComplete={finalLevelComplete}
+        reducedMotion={reducedMotion}
+        onPortalHover={onPortalHover}
+        onPortalActivate={onPortalActivate}
       />
       <PixelParticles
         gameStarted={gameStarted || anyComplete}

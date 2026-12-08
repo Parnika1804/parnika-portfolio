@@ -14,6 +14,8 @@ export function GamingHud({
   levelThreeComplete = false,
   levelFourProgress = 0,
   levelFourComplete = false,
+  finalLevelProgress = 0,
+  finalLevelComplete = false,
   credits = 1,
 }) {
   const coordsRef = useRef(null);
@@ -77,29 +79,34 @@ export function GamingHud({
         <div className="arcade-panel hidden items-center gap-2.5 px-4 py-1.5 font-ui text-[11px] text-white/85 lg:flex">
           <Sparkles size={13} className="text-neon-pink" />
           <span>
-            {activeLevel === 'LEVEL_04'
-              ? levelFourComplete
-                ? 'LEVEL 04 // EXPERIENCE & ACHIEVEMENTS [CLEARED]'
-                : 'LEVEL 04 // EXPERIENCE & ACHIEVEMENTS'
-              : activeLevel === 'LEVEL_03'
-                ? levelThreeComplete
-                  ? 'LEVEL 03 // PROJECTS SHOWCASE [CLEARED]'
-                  : 'LEVEL 03 // PROJECTS SHOWCASE'
-                : activeLevel === 'LEVEL_02'
-                  ? levelTwoComplete
-                    ? 'LEVEL 02 // SKILLS UNIVERSE [CLEARED]'
-                    : 'LEVEL 02 // SKILLS UNIVERSE'
-                  : activeLevel === 'LEVEL_01'
-                    ? levelOneComplete
-                      ? 'LEVEL 01 // ABOUT ME [CLEARED]'
-                      : 'LEVEL 01 // ABOUT ME'
-                    : gameStarted
-                      ? 'STAGE 01 // ENGINE ENGAGED'
-                      : 'STAGE 01 // NEURAL ARCADE'}
+            {activeLevel === 'FINAL_LEVEL'
+              ? finalLevelComplete
+                ? 'FINAL LEVEL // CONTACT PORTAL [COMPLETE]'
+                : 'FINAL LEVEL // CONTACT PORTAL'
+              : activeLevel === 'LEVEL_04'
+                ? levelFourComplete
+                  ? 'LEVEL 04 // EXPERIENCE & ACHIEVEMENTS [CLEARED]'
+                  : 'LEVEL 04 // EXPERIENCE & ACHIEVEMENTS'
+                : activeLevel === 'LEVEL_03'
+                  ? levelThreeComplete
+                    ? 'LEVEL 03 // PROJECTS SHOWCASE [CLEARED]'
+                    : 'LEVEL 03 // PROJECTS SHOWCASE'
+                  : activeLevel === 'LEVEL_02'
+                    ? levelTwoComplete
+                      ? 'LEVEL 02 // SKILLS UNIVERSE [CLEARED]'
+                      : 'LEVEL 02 // SKILLS UNIVERSE'
+                    : activeLevel === 'LEVEL_01'
+                      ? levelOneComplete
+                        ? 'LEVEL 01 // ABOUT ME [CLEARED]'
+                        : 'LEVEL 01 // ABOUT ME'
+                      : gameStarted
+                        ? 'STAGE 01 // ENGINE ENGAGED'
+                        : 'STAGE 01 // NEURAL ARCADE'}
           </span>
           {(activeLevel === 'LEVEL_02' || levelTwoProgress > 0) &&
             activeLevel !== 'LEVEL_03' &&
-            activeLevel !== 'LEVEL_04' && (
+            activeLevel !== 'LEVEL_04' &&
+            activeLevel !== 'FINAL_LEVEL' && (
               <span
                 className={`border px-1.5 py-0.5 text-[10px] ${
                   levelTwoComplete
@@ -111,7 +118,8 @@ export function GamingHud({
               </span>
             )}
           {(activeLevel === 'LEVEL_03' || levelThreeProgress > 0) &&
-            activeLevel !== 'LEVEL_04' && (
+            activeLevel !== 'LEVEL_04' &&
+            activeLevel !== 'FINAL_LEVEL' && (
               <span
                 className={`border px-1.5 py-0.5 text-[10px] ${
                   levelThreeComplete
@@ -122,15 +130,27 @@ export function GamingHud({
                 L3:{levelThreeProgress}%
               </span>
             )}
-          {(activeLevel === 'LEVEL_04' || levelFourProgress > 0) && (
+          {(activeLevel === 'LEVEL_04' || levelFourProgress > 0) &&
+            activeLevel !== 'FINAL_LEVEL' && (
+              <span
+                className={`border px-1.5 py-0.5 text-[10px] ${
+                  levelFourComplete
+                    ? 'border-electric-green/80 bg-electric-green/15 text-electric-green'
+                    : 'border-neon-pink/75 bg-neon-pink/15 text-neon-pink'
+                }`}
+              >
+                L4:{levelFourProgress}%
+              </span>
+            )}
+          {(activeLevel === 'FINAL_LEVEL' || finalLevelProgress > 0) && (
             <span
               className={`border px-1.5 py-0.5 text-[10px] ${
-                levelFourComplete
-                  ? 'border-electric-green/80 bg-electric-green/15 text-electric-green'
+                finalLevelComplete
+                  ? 'border-electric-green/85 bg-electric-green/15 text-electric-green'
                   : 'border-neon-pink/75 bg-neon-pink/15 text-neon-pink'
               }`}
             >
-              L4:{levelFourProgress}%
+              FIN:{finalLevelProgress}%
             </span>
           )}
         </div>

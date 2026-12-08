@@ -3,6 +3,7 @@ import { MotionConfig } from 'framer-motion';
 import {
   ArcadeLoader,
   CrtOverlay,
+  FinalLevelCompleteModal,
   GamingHud,
   MainLayout,
   ProjectDetailPanel,
@@ -10,6 +11,7 @@ import {
 import { HeroScene, SceneCanvas } from '@scenes';
 import {
   AboutSection,
+  ContactSection,
   ExperienceSection,
   HeroSection,
   ProjectsSection,
@@ -18,6 +20,7 @@ import {
 import { ALL_SKILLS } from '@constants/skills';
 import { PROJECTS } from '@constants/projects';
 import { ACHIEVEMENTS } from '@constants/experience';
+import { SOCIAL_LINKS } from '@constants/contact';
 import { usePointerParallax } from '@hooks/usePointerParallax';
 import { useReducedMotion } from '@hooks/useReducedMotion';
 import { useScrollProgress } from '@hooks/useScrollProgress';
@@ -30,6 +33,7 @@ export function App() {
     levelTwoProgressRef,
     levelThreeProgressRef,
     levelFourProgressRef,
+    finalLevelProgressRef,
     activeLevel,
   } = useScrollProgress();
 
@@ -43,6 +47,8 @@ export function App() {
   const [levelThreeComplete, setLevelThreeComplete] = useState(false);
   const [levelFourProgress, setLevelFourProgress] = useState(0);
   const [levelFourComplete, setLevelFourComplete] = useState(false);
+  const [finalLevelProgress, setFinalLevelProgress] = useState(0);
+  const [finalLevelComplete, setFinalLevelComplete] = useState(false);
   const [credits, setCredits] = useState(1);
 
   // Level 02 Skills Universe shared interactive state (3D Canvas <-> UI Deck)
@@ -62,6 +68,12 @@ export function App() {
   const [unlockedAchievementIds, setUnlockedAchievementIds] = useState(() => new Set());
   const [recentUnlockToast, setRecentUnlockToast] = useState(null);
   const toastTimerRef = useRef(null);
+
+  // Final Level Contact Portal shared interactive state (3D Portal <-> Terminal & Victory Screen)
+  const [hoveredSocialId, setHoveredSocialId] = useState(null);
+  const [portalHovered, setPortalHovered] = useState(false);
+  const [syncedChannelIds, setSyncedChannelIds] = useState(() => new Set());
+  const [isVictoryOpen, setIsVictoryOpen] = useState(false);
 
   useEffect(() => {
     return () => {
@@ -177,9 +189,58 @@ export function App() {
     setLevelFourComplete(completed);
   }, []);
 
+  const handleChannelSync = useCallback((channelId) => {
+    setSyncedChannelIds((prev) => {
+      if (prev.has(channelId)) return prev;
+      const next = new Set(prev);
+      next.add(channelId);
+      return next;
+    });
+  }, []);
+
+  const handleSyncAllChannels = useCallback(() => {
+    setSyncedChannelIds(new Set(SOCIAL_LINKS.map((s) => s.id)));
+    setIsVictoryOpen(true);
+  }, []);
+
+  const handlePortalActivate = useCallback(() => {
+    setSyncedChannelIds(new Set(SOCIAL_LINKS.map((s) => s.id)));
+    setIsVictoryOpen(true);
+  }, []);
+
+  const handleFinalLevelProgressChange = useCallback((progress, completed) => {
+    setFinalLevelProgress(progress);
+    setFinalLevelComplete(completed);
+  }, []);
+
+  const handleReplayFromStart = useCallback(() => {
+    setIsVictoryOpen(false);
+    window.scrollTo({
+      top: 0,
+      behavior: reducedMotion ? 'auto' : 'smooth',
+    });
+  }, [reducedMotion]);
+
   const selectedProject = useMemo(
     () => PROJECTS.find((p) => p.id === selectedProjectId) ?? PROJECTS[0],
     [selectedProjectId]
+  );
+
+  const levelsSummary = useMemo(
+    () => [
+      { code: 'LEVEL 01', label: 'ABOUT ME', cleared: levelOneComplete },
+      { code: 'LEVEL 02', label: 'SKILLS UNIVERSE', cleared: levelTwoComplete },
+      { code: 'LEVEL 03', label: 'PROJECTS SHOWCASE', cleared: levelThreeComplete },
+      { code: 'LEVEL 04', label: 'EXPERIENCE & ACHIEVEMENTS', cleared: levelFourComplete },
+      { code: 'FINAL', label: 'CONTACT & CONNECTIONS', cleared: finalLevelComplete },
+    ],
+    [
+      levelOneComplete,
+      levelTwoComplete,
+      levelThreeComplete,
+      levelFourComplete,
+      finalLevelComplete,
+    ]
   );
 
   return (
@@ -199,6 +260,8 @@ export function App() {
         levelThreeComplete={levelThreeComplete}
         levelFourProgress={levelFourProgress}
         levelFourComplete={levelFourComplete}
+        finalLevelProgress={finalLevelProgress}
+        finalLevelComplete={finalLevelComplete}
         credits={credits}
       />
       <ProjectDetailPanel
@@ -206,6 +269,13 @@ export function App() {
         isOpen={isProjectPanelOpen}
         onClose={handleCloseProjectPanel}
         onSelectProject={handleSelectProject}
+      />
+      <FinalLevelCompleteModal
+        isOpen={isVictoryOpen}
+        onClose={() => setIsVictoryOpen(false)}
+        onReplay={handleReplayFromStart}
+        levelsSummary={levelsSummary}
+        credits={credits}
       />
       <MainLayout
         scene={
@@ -216,11 +286,13 @@ export function App() {
               levelTwoProgressRef={levelTwoProgressRef}
               levelThreeProgressRef={levelThreeProgressRef}
               levelFourProgressRef={levelFourProgressRef}
+              finalLevelProgressRef={finalLevelProgressRef}
               gameStarted={gameStarted}
               levelOneComplete={levelOneComplete}
               levelTwoComplete={levelTwoComplete}
               levelThreeComplete={levelThreeComplete}
               levelFourComplete={levelFourComplete}
+              finalLevelComplete={finalLevelComplete}
               activeSkillCategory={activeSkillCategory}
               hoveredSkillId={hoveredSkillId}
               selectedSkillId={selectedSkillId}
@@ -235,6 +307,10 @@ export function App() {
               unlockedAchievementIds={unlockedAchievementIds}
               onHoverAchievement={setHoveredAchievementId}
               onUnlockAchievement={handleUnlockAchievement}
+              hoveredSocialId={hoveredSocialId}
+              portalHovered={portalHovered}
+              onPortalHover={setPortalHovered}
+              onPortalActivate={handlePortalActivate}
               onReady={handleSceneReady}
             />
           </SceneCanvas>
@@ -276,6 +352,16 @@ export function App() {
           onUnlockAllAchievements={handleUnlockAllAchievements}
           recentUnlockToast={recentUnlockToast}
           onProgressChange={handleLevelFourProgressChange}
+        />
+        <ContactSection
+          hoveredSocialId={hoveredSocialId}
+          onHoverSocial={setHoveredSocialId}
+          portalHovered={portalHovered}
+          syncedChannelIds={syncedChannelIds}
+          onChannelSync={handleChannelSync}
+          onSyncAllChannels={handleSyncAllChannels}
+          onOpenVictory={() => setIsVictoryOpen(true)}
+          onProgressChange={handleFinalLevelProgressChange}
         />
       </MainLayout>
     </MotionConfig>

@@ -9,6 +9,7 @@ export function CameraRig({
   levelTwoProgressRef,
   levelThreeProgressRef,
   levelFourProgressRef,
+  finalLevelProgressRef,
   gameStarted = false,
   reducedMotion = false,
 }) {
@@ -46,12 +47,18 @@ export function CameraRig({
     const levelTwo = levelTwoProgressRef?.current ?? 0;
     const levelThree = levelThreeProgressRef?.current ?? 0;
     const levelFour = levelFourProgressRef?.current ?? 0;
+    const finalLevel = finalLevelProgressRef?.current ?? 0;
 
-    // Smooth camera glide across Hero -> Level 01 -> Level 02 -> Level 03 -> Level 04 Vault
+    // Smooth camera glide across Hero -> Level 01 -> Level 02 -> Level 03 -> Level 04 -> Final Portal
     const scrollOffsetX = scroll * -0.45 * (1 - levelTwo);
     const scrollOffsetY =
-      scroll * -0.35 * (1 - levelTwo) + levelTwo * 0.2 + levelThree * 0.1 - levelFour * 0.08;
-    const scrollOffsetZ = scroll * 0.45 + levelTwo * 1.15 + levelThree * 0.35 - levelFour * 0.4;
+      scroll * -0.35 * (1 - levelTwo) +
+      levelTwo * 0.2 +
+      levelThree * 0.1 -
+      levelFour * 0.08 +
+      finalLevel * 0.14;
+    const scrollOffsetZ =
+      scroll * 0.45 + levelTwo * 1.15 + levelThree * 0.35 - levelFour * 0.4 - finalLevel * 0.25;
 
     const targetX = px * 0.65 + scrollOffsetX;
     const targetY = 0.25 + py * 0.4 + scrollOffsetY;
